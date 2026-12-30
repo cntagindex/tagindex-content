@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /search
+Disallow: /data/
+
+# 国内主要搜索引擎
+User-agent: Baiduspider
+Allow: /
+
+User-agent: Sogou web spider
+Allow: /
+
+User-agent: 360Spider
+Allow: /
+
+Sitemap: https://tagindex.cn/sitemap.xml

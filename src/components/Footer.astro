@@ -1,0 +1,44 @@
+---
+// 全站页脚：与首页一致的极简式页脚（链接行 + 备案行）；lang=en 时用于英文页
+interface Props {
+  lang?: 'zh' | 'en';
+}
+const { lang = 'zh' } = Astro.props;
+const en = lang === 'en';
+const links = en
+  ? [
+      { href: '/en/about/', label: 'About TagIndex' },
+      { href: '/en/submit/', label: 'Submit a tool' },
+      { href: 'mailto:hi@tagindex.cn', label: 'Report an error' },
+      { href: '/en/compare/', label: 'Compare tools' },
+      { href: '/en/tools/', label: 'All tools' },
+      { href: '/en/tags/', label: 'All tags' },
+      { href: '/en/privacy/', label: 'Privacy' },
+    ]
+  : [
+      { href: '/about', label: '关于 TagIndex' },
+      { href: '/submit', label: '提交收录' },
+      { href: 'mailto:hi@tagindex.cn', label: '纠错反馈' },
+      { href: '/compare', label: '工具对比' },
+      { href: '/tools', label: '全部工具' },
+      { href: '/tags', label: '全部标签' },
+      { href: '/privacy', label: '隐私政策' },
+    ];
+---
+
+<footer class="mt-auto border-t border-gray-100 bg-white dark:bg-gray-900 dark:border-gray-800">
+  <div class="max-w-5xl mx-auto px-4 py-8 text-center">
+    <nav class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13px] text-gray-600 dark:text-gray-400" aria-label={en ? 'Footer links' : '页脚链接'}>
+      {links.map((l) => (
+        <a href={l.href} class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">{l.label}</a>
+      ))}
+    </nav>
+    <div class="mt-2.5 flex flex-wrap justify-center items-baseline gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-gray-500">
+      <span>© 2026 TagIndex.cn</span>
+      <span>·</span>
+      <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">沪ICP备2026040863号-1</a>
+      <span>·</span>
+      <a href="https://beian.mps.gov.cn" target="_blank" rel="noopener" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">沪公网安备31011502014788号</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,62 @@
+---
+import EnLayout from '../../../layouts/EnLayout.astro';
+import { SCENES_EN } from '../../../lib/en';
+import { toolOf } from '../../../lib/scenes';
+import { breadcrumbSchema, itemListSchema } from '../../../lib/site';
+
+const roles = SCENES_EN.filter((s) => s.type === 'role');
+const tasks = SCENES_EN.filter((s) => s.type === 'task');
+const count = (s: (typeof SCENES_EN)[number]) => s.picks.filter((p) => toolOf(p.slug)).length;
+
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/en/' },
+    { name: 'Use cases', path: '/en/scenes/' },
+  ]),
+  itemListSchema('AI tool use cases', SCENES_EN.map((s) => ({ name: s.label, path: `/en/scenes/${s.id}/` }))),
+];
+---
+
+<EnLayout
+  title={`Use cases — who are you, what do you want to do? (${SCENES_EN.length} picks)`}
+  description={`Pick AI tools by the job in hand: ${roles.length} roles and ${tasks.length} task-based guides, each with a shortlist that puts China-accessible tools first.`}
+  schemas={schemas}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/en/" class="hover:text-indigo-600">Home</a><span class="mx-2">/</span><span class="text-gray-600">Use cases</span>
+    </nav>
+
+    <header class="mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">Who are you? What do you want to do?</h1>
+      <p class="text-gray-600 leading-relaxed max-w-3xl">
+        {SCENES_EN.length} curated shortlists: {roles.length} by role and {tasks.length} by task. Each one explains why a tool fits, what to watch out for, and which tools are directly accessible in China.
+      </p>
+    </header>
+
+    {[{ title: 'Who are you?', sub: `${roles.length} roles`, list: roles }, { title: 'What do you want to do?', sub: `${tasks.length} tasks`, list: tasks }].map((block) => (
+      <section class="mb-10">
+        <div class="flex items-baseline gap-3 mb-4">
+          <h2 class="text-xl font-bold text-gray-900">{block.title}</h2>
+          <span class="text-xs text-gray-400">{block.sub}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {block.list.map((s) => (
+            <a href={`/en/scenes/${s.id}/`} class="bg-white rounded-xl border border-gray-100 p-4 hover:border-indigo-200 hover:shadow-sm transition-all group">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xl">{s.emoji}</span>
+                <span class="font-semibold text-sm text-gray-900 group-hover:text-indigo-600 transition-colors">{s.label}</span>
+                <span class="ml-auto text-xs text-gray-400">{count(s)} tools</span>
+              </div>
+              <p class="text-xs text-gray-500 leading-relaxed">{s.tagline}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <p class="text-xs text-gray-400 leading-relaxed">
+      Recommendations are based on our listing data (pricing, platforms, region) and editorial judgement — no paid placement. Details follow each tool's official site.
+    </p>
+  </div>
+</EnLayout>

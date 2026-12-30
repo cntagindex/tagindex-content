@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeSearch from '../components/HomeSearch.astro';
+import '../styles/home.css';
+import { TOOLS, byAddedDesc } from '../lib/tools';
+import { SCENES, sceneStats } from '../lib/scenes';
+import { breadcrumbSchema, itemListSchema, tagSlug } from '../lib/site';
+
+const roles = SCENES.filter((s) => s.type === 'role');
+const tasks = SCENES.filter((s) => s.type === 'task');
+const roleRows = roles.map((s) => ({ id: s.id, label: s.label, n: sceneStats(s).total }));
+const taskRows = tasks.map((s) => ({ id: s.id, label: s.label, n: sceneStats(s).total }));
+
+// 最新收录：按收录日期倒序取 6 款
+const latest = [...TOOLS].sort(byAddedDesc).slice(0, 6);
+
+// 热门标签：按工具数量取前 18
+const tagCountMap = new Map<string, number>();
+for (const t of TOOLS) for (const tag of t.tags || []) tagCountMap.set(tag, (tagCountMap.get(tag) || 0) + 1);
+const topTags = [...tagCountMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 18);
+
+const PRICE_CLS: Record<string, string> = {
+  免费: 'free',
+  免费试用: 'trial',
+  付费: 'paid',
+  开源: 'open',
+  按量计费: 'usage',
+};
+
+// 常用入口：取最常用的几个任务场景，用短标签
+const HOT_SCENES = [
+  { id: 'ppt', label: '做 PPT' },
+  { id: 'paper', label: '写论文' },
+  { id: 'imagegen', label: 'AI 绘画' },
+  { id: 'aicode', label: 'AI 编程' },
+  { id: 'shortvideo', label: '做短视频' },
+  { id: 'translate', label: '翻译' },
+  { id: 'meeting', label: '会议纪要' },
+].filter((h) => SCENES.some((s) => s.id === h.id));
+
+const schemas = [
+  itemListSchema(
+    '最新收录的 AI 工具',
+    latest.map((t) => ({ name: t.nameCN, path: `/tools/${t.slug}/` })),
+  ),
+  breadcrumbSchema([{ name: '首页', path: '/' }]),
+];
+
+const TITLE = 'AI 工具查询：工欲善其事，必先利其器';
+const DESC = `TagIndex 是免费的 AI 工具查询站：收录 ${TOOLS.length} 款 AI 工具，按 ${SCENES.length} 个使用场景整理，标注价格、地区与平台，优先列国内可直接访问的工具，不设付费墙。`;
+---
+
+<BaseLayout lang="zh" alternate="/en/" title={TITLE} description={DESC} schemas={schemas}>
+  <!-- 深色模式：与全站 Header 同一套规则（html.dark + localStorage.theme），此处提前应用避免闪烁 -->
+  <script is:inline>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <div class="hv7">
+    <section class="hero">
+      <div class="hero-in">
+        <h1 class="quote">工欲善其事，必先利其器。</h1>
+        <p class="source">——孔子《论语·卫灵公》</p>
+
+        <HomeSearch />
+
+        <div class="hot">
+          <span class="hl">常用入口</span>
+          {HOT_SCENES.map((h, i) => (
+            <>
+              {i > 0 && <span class="sep">·</span>}
+              <a href={`/scenes/${h.id}/`}>{h.label}</a>
+            </>
+          ))}
+          <span class="sep">·</span>
+          <a class="more" href="/scenes/">更多场景 ›</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="scenes">
+      <div class="sec-head">
+        <div><h2>按场景找工具</h2></div>
+        <a class="sec-link gradlink" href="/scenes/">全部 {SCENES.length} 个场景 →</a>
+      </div>
+      <div class="dir">
+        <div class="dcol">
+          <div class="dhead"><h3>我是谁？</h3><span>{roles.length} 个角色</span></div>
+          <ul class="dlist">
+            {roleRows.map((s) => (
+              <li><a href={`/scenes/${s.id}/`}><span>{s.label}</span><span class="n">{s.n}</span></a></li>
+            ))}
+          </ul>
+        </div>
+        <div class="dcol">
+          <div class="dhead"><h3>我想做什么？</h3><span>{tasks.length} 个任务</span></div>
+          <ul class="dlist two">
+            {taskRows.map((s) => (
+              <li><a href={`/scenes/${s.id}/`}><span>{s.label}</span><span class="n">{s.n}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="latest">
+      <div class="sec-head">
+        <div><h2>最新收录</h2></div>
+        <a class="sec-link gradlink" href="/tools">全部 {TOOLS.length} 款 →</a>
+      </div>
+      <div class="tlist">
+        {latest.map((t) => (
+          <a class="trow" href={`/tools/${t.slug}/`}>
+            {t.logo ? (
+              <span class="tl has-logo"><img src={t.logo} alt={`${t.name} logo`} width="38" height="38" loading="lazy" decoding="async" /></span>
+            ) : (
+              <span class="tl">{t.icon}</span>
+            )}
+            <span class="tmain">
+              <span class="tname">
+                <b>{t.nameCN}</b>
+                <span class="sub">{t.name}</span>
+                <span class={`pill ${PRICE_CLS[t.pricing] || 'paid'}`}>{t.pricing}</span>
+              </span>
+              <span class="tdesc">{t.description}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="wrap section" id="tags">
+      <div class="sec-head">
+        <div><h2>热门标签</h2></div>
+        <a class="sec-link gradlink" href="/tags">全部 {tagCountMap.size} 个 →</a>
+      </div>
+      <div class="tcloud">
+        {topTags.map(([tag, count]) => (
+          <a href={`/tags/${tagSlug(tag)}`}>{tag}<sup>{count}</sup></a>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // 首次访问且没有手动选过语言：按服务器端（/api/geo.ashx 读取访问 IP）识别的语言自动切换
+    (function () {
+      let pref = '';
+      try { pref = localStorage.getItem('ti-lang') || ''; } catch (e) {}
+      if (pref) return;
+      fetch('/api/geo.ashx', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.lang === 'en') location.replace('/en/' + location.search + location.hash);
+        })
+        .catch(() => {});
+    })();
+  </script>
+</BaseLayout>

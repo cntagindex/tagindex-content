@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TOOLS } from '../../lib/tools';
+import { buildPairs } from '../../lib/content';
+import { breadcrumbSchema, itemListSchema } from '../../lib/site';
+
+const pairs = buildPairs(TOOLS);
+const grouped = new Map<string, typeof pairs>();
+for (const p of pairs) {
+  const key = p.category!.id;
+  if (!grouped.has(key)) grouped.set(key, []);
+  grouped.get(key)!.push(p);
+}
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '工具对比', path: '/compare' },
+  ]),
+  itemListSchema(
+    'AI 工具对比',
+    pairs.slice(0, 50).map((p) => ({ name: `${p.a.nameCN} vs ${p.b.nameCN}`, path: `/compare/${p.slug}` }))
+  ),
+];
+---
+
+<BaseLayout
+  title={`AI 工具对比：${pairs.length} 组同类工具逐项对比`}
+  description={`把同类 AI 工具放在一起比：价格类型、可用地区、支持平台、模型与上手难度。共 ${pairs.length} 组对比，涵盖写作、绘画、编程、办公、对话智能体等分类。`}
+  schemas={schemas}
+>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a><span class="mx-2">/</span><span class="text-gray-600">工具对比</span>
+    </nav>
+
+    <header class="mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">AI 工具对比 <span class="text-base font-normal text-gray-400 ml-1">{pairs.length} 组</span></h1>
+      <div class="flex flex-wrap gap-2 text-sm">
+        <a href="/alternatives" class="tag-pill">🔄 按工具查替代品</a>
+        <a href="/free" class="tag-pill">🆓 免费工具</a>
+        <a href="/tools" class="tag-pill">📚 全部工具</a>
+      </div>
+    </header>
+
+    {[...grouped.entries()].map(([catId, list]) => {
+      const cat = list[0].category!;
+      return (
+        <section class="mb-8">
+          <h2 class="text-lg font-bold text-gray-900 mb-3">{cat.icon} {cat.name}</h2>
+          <div class="grid gap-2 sm:grid-cols-2">
+            {list.map((p) => (
+              <a href={`/compare/${p.slug}`} class="bg-white rounded-xl border border-gray-100 px-4 py-3 hover:border-indigo-200 transition-colors">
+                <div class="text-sm font-medium text-gray-900">{p.a.nameCN} vs {p.b.nameCN}</div>
+                <div class="text-xs text-gray-400 mt-1">
+                  {p.a.pricing} / {p.b.pricing} · {p.a.region || '—'} / {p.b.region || '—'}
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+
+    <p class="text-xs text-gray-400 leading-relaxed">
+      对比结论基于本站收录字段（价格类型、地区、平台、模型、难度），不构成购买建议；实际价格与功能以各工具官网为准。
+    </p>
+  </div>
+
+</BaseLayout>

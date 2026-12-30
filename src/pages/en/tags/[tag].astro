@@ -1,0 +1,59 @@
+---
+import EnLayout from '../../../layouts/EnLayout.astro';
+import ToolLogo from '../../../components/ToolLogo.astro';
+import { TOOLS, byAddedDesc } from '../../../lib/tools';
+import { tagEn, toolName, descEn, pricingEn, regionEn } from '../../../lib/en';
+import { tagSlug, breadcrumbSchema, itemListSchema } from '../../../lib/site';
+
+export function getStaticPaths() {
+  const seen = new Set<string>();
+  for (const t of TOOLS) for (const g of t.tags || []) seen.add(g);
+  return [...seen].map((tag) => ({ params: { tag: tagSlug(tag) }, props: { tag } }));
+}
+
+const { tag } = Astro.props as { tag: string };
+const counts = new Map<string, number>();
+for (const t of TOOLS) for (const g of t.tags || []) counts.set(g, (counts.get(g) || 0) + 1);
+const tools = TOOLS.filter((t) => (t.tags || []).includes(tag)).sort(byAddedDesc);
+const label = tagEn(tag);
+const topTags = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14);
+
+const schemas = [
+  breadcrumbSchema([{ name: 'Home', path: '/en/' }, { name: 'Tags', path: '/en/tags/' }, { name: label, path: `/en/tags/${tagSlug(tag)}/` }]),
+  itemListSchema(`${label} AI tools`, tools.slice(0, 100).map((t) => ({ name: toolName(t), path: `/en/tools/${t.slug}/` }))),
+];
+---
+
+<EnLayout title={`${label} AI tools (${tools.length})`} description={`${tools.length} AI tools tagged "${label}" on TagIndex: ${tools.slice(0, 6).map(toolName).join(', ')}.`} schemas={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/en/" class="hover:text-indigo-600">Home</a><span class="mx-2">/</span>
+      <a href="/en/tags/" class="hover:text-indigo-600">Tags</a><span class="mx-2">/</span>
+      <span class="text-gray-600">{label}</span>
+    </nav>
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6"><span class="gradient-text">{label}</span> <span class="text-base font-normal text-gray-400 ml-1">{tools.length} tools</span></h1>
+
+    <div class="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-50 mb-8">
+      {tools.map((t) => (
+        <a href={`/en/tools/${t.slug}/`} class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
+          <ToolLogo tool={t} size="sm" class="!w-7 !h-7 !text-lg" />
+          <div class="flex-1 min-w-0">
+            <span class="text-sm font-medium text-gray-900">{toolName(t)}</span>
+            <p class="text-xs text-gray-500 truncate">{descEn(t)}</p>
+          </div>
+          <span class={`hidden sm:inline-block px-2 py-0.5 rounded-full text-xs border flex-shrink-0 ${pricingEn(t.pricing).cls}`}>{pricingEn(t.pricing).label}</span>
+          <span class="text-xs text-gray-400 hidden sm:inline flex-shrink-0">{t.region === '国内' ? 'China' : t.region === '海外' ? 'Global' : '—'}</span>
+        </a>
+      ))}
+    </div>
+
+    <div class="text-sm text-gray-500">
+      <div class="text-xs text-gray-400 mb-2">Popular tags</div>
+      <div class="flex flex-wrap gap-x-4 gap-y-2 text-[13px]">
+        {topTags.map(([g, n]) => (
+          <a href={`/en/tags/${tagSlug(g)}/`} class="text-gray-600 hover:text-indigo-600">{tagEn(g)}<span class="text-gray-400 text-xs ml-1">{n}</span></a>
+        ))}
+      </div>
+    </div>
+  </div>
+</EnLayout>

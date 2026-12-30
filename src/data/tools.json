@@ -1,0 +1,240 @@
+[
+  {
+    "slug": "sample-writer",
+    "name": "Sample Writer",
+    "nameCN": "示例写作助手",
+    "icon": "✍️",
+    "url": "https://writer.example.com",
+    "category": "text-writing",
+    "description": "示例工具：帮你写文案、改写和润色的写作助手（本仓库仅放示例数据，线上真实数据不公开）。",
+    "features": [
+      "文案生成",
+      "改写润色",
+      "多语言"
+    ],
+    "pricing": "免费",
+    "platform": [
+      "Web"
+    ],
+    "region": "国内",
+    "model": "自研模型",
+    "skill_level": "零门槛",
+    "tags": [
+      "写作",
+      "文案"
+    ],
+    "added": "2026-01-01"
+  },
+  {
+    "slug": "sample-slides",
+    "name": "Sample Slides",
+    "nameCN": "示例 PPT 助手",
+    "icon": "📊",
+    "url": "https://slides.example.com",
+    "category": "office-productivity",
+    "description": "示例工具：输入主题自动生成演示文稿，可在线编辑后导出。",
+    "features": [
+      "一键生成 PPT",
+      "在线编辑",
+      "导出 PPTX"
+    ],
+    "pricing": "免费试用",
+    "platform": [
+      "Web",
+      "API"
+    ],
+    "region": "国内",
+    "model": "自研模型",
+    "skill_level": "零门槛",
+    "tags": [
+      "PPT",
+      "演示"
+    ],
+    "added": "2026-01-02"
+  },
+  {
+    "slug": "sample-image",
+    "name": "Sample Image",
+    "nameCN": "示例绘图",
+    "icon": "🎨",
+    "url": "https://image.example.com",
+    "category": "image-design",
+    "description": "示例工具：文生图与图片编辑，适合做海报、插画和概念图。",
+    "features": [
+      "文生图",
+      "图片编辑",
+      "风格迁移"
+    ],
+    "pricing": "免费",
+    "platform": [
+      "Web"
+    ],
+    "region": "海外",
+    "model": "自研模型",
+    "skill_level": "初级",
+    "tags": [
+      "绘画",
+      "图片"
+    ],
+    "added": "2026-01-03"
+  },
+  {
+    "slug": "sample-code",
+    "name": "Sample Code",
+    "nameCN": "示例代码助手",
+    "icon": "💻",
+    "url": "https://code.example.com",
+    "category": "code-dev",
+    "description": "示例工具：在编辑器里补全代码、解释代码和生成单元测试。",
+    "features": [
+      "代码补全",
+      "重构建议",
+      "单元测试"
+    ],
+    "pricing": "免费试用",
+    "platform": [
+      "桌面客户端",
+      "Web"
+    ],
+    "region": "国内",
+    "model": "自研模型",
+    "skill_level": "初级",
+    "tags": [
+      "编程",
+      "代码"
+    ],
+    "added": "2026-01-04"
+  },
+  {
+    "slug": "sample-voice",
+    "name": "Sample Voice",
+    "nameCN": "示例配音",
+    "icon": "🎙️",
+    "url": "https://voice.example.com",
+    "category": "audio-voice",
+    "description": "示例工具：开源语音合成，把文字转成自然配音，可自部署。",
+    "features": [
+      "文字转语音",
+      "多音色",
+      "可自部署"
+    ],
+    "pricing": "开源",
+    "platform": [
+      "API",
+      "Web"
+    ],
+    "region": "海外",
+    "model": "自研模型",
+    "skill_level": "中级",
+    "tags": [
+      "配音",
+      "语音"
+    ],
+    "added": "2026-01-05"
+  },
+  {
+    "slug": "sample-analyst",
+    "name": "Sample Analyst",
+    "nameCN": "示例数据分析",
+    "icon": "📈",
+    "url": "https://analyst.example.com",
+    "category": "data-analysis",
+    "description": "示例工具：上传表格用自然语言提问，自动生成图表和结论。",
+    "features": [
+      "自然语言查表",
+      "自动图表",
+      "数据清洗"
+    ],
+    "pricing": "付费",
+    "platform": [
+      "Web"
+    ],
+    "region": "国内",
+    "model": "自研模型",
+    "skill_level": "初级",
+    "tags": [
+      "表格",
+      "数据分析"
+    ],
+    "added": "2026-01-06"
+  },
+  {
+    "slug": "sample-chat",
+    "name": "Sample Chat",
+    "nameCN": "示例对话助手",
+    "icon": "🤖",
+    "url": "https://chat.example.com",
+    "category": "chatbot-agent",
+    "description": "示例工具：通用对话助手，支持长文档问答与联网检索。",
+    "features": [
+      "长文档问答",
+      "联网检索",
+      "多轮对话"
+    ],
+    "pricing": "免费",
+    "platform": [
+      "Web",
+      "小程序"
+    ],
+    "region": "国内",
+    "model": "自研模型",
+    "skill_level": "零门槛",
+    "tags": [
+      "聊天",
+      "问答"
+    ],
+    "added": "2026-01-07"
+  },
+  {
+    "slug": "sample-market",
+    "name": "Sample Marketer",
+    "nameCN": "示例营销文案",
+    "icon": "📣",
+    "url": "https://marketer.example.com",
+    "category": "marketing-seo",
+    "description": "示例工具：生成投放文案、SEO 标题与落地页文案。",
+    "features": [
+      "广告文案",
+      "SEO 标题",
+      "A/B 版本"
+    ],
+    "pricing": "付费",
+    "platform": [
+      "Web"
+    ],
+    "region": "海外",
+    "model": "自研模型",
+    "skill_level": "初级",
+    "tags": [
+      "营销",
+      "SEO"
+    ],
+    "added": "2026-01-08"
+  },
+  {
+    "slug": "sample-tutor",
+    "name": "Sample Tutor",
+    "nameCN": "示例学习辅导",
+    "icon": "🎓",
+    "url": "https://tutor.example.com",
+    "category": "education-learning",
+    "description": "示例工具：拍照搜题与分步讲解，适合中小学课后练习。",
+    "features": [
+      "拍照搜题",
+      "分步讲解",
+      "错题本"
+    ],
+    "pricing": "免费试用",
+    "platform": [
+      "App"
+    ],
+    "region": "国内",
+    "model": "自研模型",
+    "skill_level": "零门槛",
+    "tags": [
+      "学习",
+      "解题"
+    ],
+    "added": "2026-01-09"
+  }
+]

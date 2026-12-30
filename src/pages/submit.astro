@@ -1,0 +1,490 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../lib/content';
+import { breadcrumbSchema, faqSchema } from '../lib/site';
+
+const title = '提交 AI 工具收录';
+const description = '免费提交您的 AI 工具到 TagIndex：填一份表直接提交，写入收录处理清单并收到确认邮件，5 天内出审核结论。基础收录永久免费，加急审核即将开放（不影响是否收录与排序）。';
+
+const faqs = [
+  {
+    q: '提交收录要收费吗？',
+    a: '不收费。基础收录永久免费、不限次数：填表提交即可，审核只看工具是否真实、官网是否可访问、信息是否可核，与是否付费无关。目前也只开放了免费收录；加急审核（不影响是否收录与排序）即将开放，开放后会在此页公布规则与价格。',
+  },
+  {
+    q: '多久能出审核结果？',
+    a: '5 天内邮件回复审核结论（发到您填写的联系邮箱）。如果通过，会一并告知工具详情页链接、所在分类与标签；如果没通过，会说明原因，补齐资料后可以再提交。',
+  },
+  {
+    q: '审核看哪些标准？',
+    a: '四条：官网能正常打开；名称、官网、价格类型等以官方页面为准、逐条可核；能归入现有 9 个分类之一，并至少有 2 个标签维度的区分度；不收录无自有能力的套壳产品、无法验证真实性的产品与含明显违规内容的产品。',
+  },
+  {
+    q: '工具已经收录过了，还能再提交吗？',
+    a: '同一官网只收一条：提交时把「提交类型」选成「更新已有收录」，填上官网地址并在备注里写清要改的内容（新功能、新定价、更名、换域名等），我们核验后直接更新原条目，不会重复新增；若信息没变化、只是重复申请，会回复告知已有收录页链接。',
+  },
+  {
+    q: '提交之后会发生什么？',
+    a: '提交即刻写入我们的收录处理清单，并给联系邮箱发一封确认邮件（来自 noreply@tagindex.cn，没收到请看垃圾箱或把该地址加入白名单）；5 天内审核结论会再发一封邮件。如果在线通道暂时不可用，页面会自动改为一封已写好的邮件，用您自己的邮箱发到 hi@tagindex.cn 即可，效果一样。',
+  },
+  {
+    q: '提交后能改信息或催进度吗？',
+    a: '能。直接回复那封邮件即可——补充资料、更正名称/官网/性价比信息，或询问进度，都会回到同一个邮件线程里处理。',
+  },
+  {
+    q: '付费能保证收录或排更前吗？',
+    a: '不能。本站不卖收录、不卖排名：排序只依据收录时间（新收录在前）与分类、标签归属，站内不设评分。日后若开放推广位，会单独标注「推广」，不改变其余位置的自然排序。',
+  },
+];
+
+const schemas = [
+  faqSchema(faqs),
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '提交收录', path: '/submit' },
+  ]),
+];
+
+const platforms = ['Web', 'iOS', 'Android', 'Windows', 'macOS', '小程序', 'API', '浏览器扩展'];
+const pricings = ['免费', '免费试用', '付费', '开源', '按量计费'];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Hero -->
+    <div class="mb-8">
+      <span class="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-indigo-600 bg-indigo-50 dark:bg-indigo-950 dark:text-indigo-300 px-3 py-1 rounded-full">
+        📮 提交收录
+      </span>
+      <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white mt-4 mb-3 tracking-tight">
+        提交您的 AI 工具
+      </h1>
+      <p class="text-gray-600 dark:text-gray-300 max-w-2xl leading-relaxed">
+        基础收录<strong class="text-gray-900 dark:text-white">永久免费</strong>。填好下面的表直接提交：申请会写入收录处理清单，并马上发一封确认邮件（noreply@tagindex.cn）到您的邮箱；5 天内再把审核结论发给您，通过后生成独立详情页。
+      </p>
+    </div>
+
+    <!-- 步骤 -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-10 text-sm">
+      <div class="rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+        <div class="text-indigo-600 dark:text-indigo-400 font-bold mb-1">① 填表</div>
+        <p class="text-gray-600 dark:text-gray-300 text-xs leading-relaxed">工具名称、官网、一句话介绍、分类与联系方式</p>
+      </div>
+      <div class="rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+        <div class="text-indigo-600 dark:text-indigo-400 font-bold mb-1">② 提交</div>
+        <p class="text-gray-600 dark:text-gray-300 text-xs leading-relaxed">写入收录处理清单，并发一封确认邮件到您的邮箱</p>
+      </div>
+      <div class="rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
+        <div class="text-indigo-600 dark:text-indigo-400 font-bold mb-1">③ 5 天内出结论</div>
+        <p class="text-gray-600 dark:text-gray-300 text-xs leading-relaxed">通过即上线详情页；未通过说明原因，可补资料</p>
+      </div>
+    </div>
+
+    <!-- 服务档位：仅免费开放，其余即将开放（不显示价格） -->
+    <section class="mb-10">
+      <div class="flex items-center gap-2 mb-4">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white">服务档位</h2>
+        <span class="text-xs text-gray-400">目前仅开放「免费收录」</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 免费收录 -->
+        <div class="rounded-2xl border-2 border-indigo-600 bg-white dark:bg-gray-800 p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-gray-900 dark:text-white">免费收录</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">开放中</span>
+          </div>
+          <div class="text-2xl font-extrabold text-gray-900 dark:text-white mb-3">免费</div>
+          <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-300 flex-1">
+            <li>✓ 5 天内出审核结论</li>
+            <li>✓ 通过后生成独立详情页</li>
+            <li>✓ 进分类、标签与站内搜索</li>
+            <li>✓ 不限次，永久免费</li>
+          </ul>
+          <a href="#form" class="mt-4 inline-flex items-center justify-center text-sm font-bold rounded-xl px-4 py-2.5 bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">填写下方表单 ↓</a>
+        </div>
+
+        <!-- 加急审核：即将开放 -->
+        <div class="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-gray-900 dark:text-white">⏱️ 加急审核</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800">即将开放</span>
+          </div>
+          <div class="text-sm text-gray-400 mb-3">价格开放时在此页公布</div>
+          <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-300 flex-1">
+            <li>✓ 48 小时内出审核结论（含节假日）</li>
+            <li>✓ 未通过全额退款</li>
+            <li>✓ 只加速审核，不保证通过</li>
+            <li>✓ 只加速审核，不改变排序</li>
+          </ul>
+          <span class="mt-4 inline-flex items-center justify-center text-sm font-medium rounded-xl px-4 py-2.5 bg-gray-50 text-gray-400 border border-gray-200 dark:bg-gray-900 dark:text-gray-500 dark:border-gray-700 cursor-not-allowed">即将开放</span>
+        </div>
+      </div>
+
+      <p class="text-xs text-gray-400 dark:text-gray-500 mt-3 leading-relaxed">
+        目前仅开放免费收录；加急审核即将开放，尚未定价，也不会在邮件里向提交者单独报价。无论是否付费，审核标准一致——不卖收录、不卖排名。
+      </p>
+    </section>
+
+    <!-- 表单 -->
+    <section id="form" class="scroll-mt-24 mb-10">
+      <div class="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-5 sm:p-7">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-1">收录申请表单</h2>
+        <p class="text-xs text-gray-400 mb-5">带 <span class="text-red-500">*</span> 为必填。提交后写入收录处理清单，并给联系邮箱发一封确认邮件（noreply@tagindex.cn，没收到请看垃圾箱）。</p>
+
+        <form id="submission" novalidate class="space-y-5">
+          <input type="text" id="f-hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
+          <fieldset class="rounded-xl border border-gray-200 dark:border-gray-700 p-3.5">
+            <legend class="sr-only">提交类型</legend>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="text-sm font-bold text-gray-700 dark:text-gray-200">提交类型</span>
+              <label class="opt-pill">
+                <input type="radio" name="kind" value="new" checked class="accent-indigo-600" />
+                新收录
+              </label>
+              <label class="opt-pill">
+                <input type="radio" name="kind" value="update" class="accent-indigo-600" />
+                更新已有收录
+              </label>
+              <span class="text-xs text-gray-400">已在站内？选「更新已有收录」，我们在备注里看您要改的内容（新功能、新定价、更名等）；同一官网不会重复收录。</span>
+            </div>
+          </fieldset>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="f-name" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">工具名称 <span class="text-red-500">*</span></label>
+              <input id="f-name" name="name" type="text" placeholder="例：Acme AI Writer" autocomplete="off"
+                class="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900" />
+            </div>
+            <div>
+              <label for="f-url" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">官网地址 <span class="text-red-500">*</span></label>
+              <input id="f-url" name="url" type="url" placeholder="https://" autocomplete="off"
+                class="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900" />
+            </div>
+          </div>
+
+          <div>
+            <label for="f-desc" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">一句话介绍 <span class="text-red-500">*</span> <span class="font-normal text-gray-400">（60 字内，说清它解决什么问题）</span></label>
+            <input id="f-desc" name="desc" type="text" maxlength="60" placeholder="例：输入一句话，自动生成带 SEO 结构的商品文案"
+              class="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="f-cat" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">分类 <span class="text-red-500">*</span></label>
+              <select id="f-cat" name="category"
+                class="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900">
+                <option value="">请选择</option>
+                {CATEGORIES.map((c) => <option value={c.name}>{c.icon} {c.name}</option>)}
+                <option value="不确定">不确定，请编辑帮忙归类</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-pricing" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">定价类型</label>
+              <select id="f-pricing" name="pricing"
+                class="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900">
+                <option value="">请选择</option>
+                {pricings.map((p) => <option value={p}>{p}</option>)}
+              </select>
+            </div>
+            <div>
+              <label for="f-region" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">地区</label>
+              <select id="f-region" name="region"
+                class="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900">
+                <option value="">请选择</option>
+                <option value="国内">国内</option>
+                <option value="海外">海外</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">支持平台 <span class="font-normal text-gray-400">（可多选）</span></span>
+            <div id="f-platforms" class="flex flex-wrap gap-2">
+              {platforms.map((p) => (
+                <label class="opt-pill">
+                  <input type="checkbox" name="platform" value={p} class="accent-indigo-600" />
+                  {p}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="f-email" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">联系邮箱 <span class="text-red-500">*</span></label>
+              <input id="f-email" name="email" type="email" placeholder="审核结论发到这里" autocomplete="email"
+                class="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900" />
+            </div>
+            <div>
+              <label for="f-contact" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">您的称呼 <span class="font-normal text-gray-400">（可选，回信时这样称呼您）</span></label>
+              <input id="f-contact" name="contact" type="text" maxlength="20" placeholder="例：张女士 / 王工 / 李老师" autocomplete="name"
+                class="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900" />
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">您的身份</span>
+            <div class="flex flex-wrap gap-2 pt-1">
+              {['开发者', '团队 / 公司', '市场 / 公关', '其他'].map((r) => (
+                <label class="opt-pill">
+                  <input type="radio" name="who" value={r} class="accent-indigo-600" />
+                  {r}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label for="f-note" class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-1.5">备注 <span class="font-normal text-gray-400">（可选：免费额度、内测说明、已有素材等）</span></label>
+            <textarea id="f-note" name="note" rows="3" placeholder="例如：新用户送 20 次生成额度；官网已上线，中文界面"
+              class="w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 px-3.5 py-2.5 text-sm text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900"></textarea>
+          </div>
+
+          <p class="text-xs text-gray-400 leading-relaxed">
+            提交即表示信息属实，并同意编辑部按 <a href="/about" class="text-indigo-600 hover:underline">收录标准</a> 核验；您填写的信息将按 <a href="/privacy" class="text-indigo-600 hover:underline">隐私政策</a> 使用与保存。收录免费，不收取任何费用，也不要求您的官网放置本站链接。
+          </p>
+
+          <div id="form-error" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="build-mail"
+              class="inline-flex items-center gap-2 font-bold text-sm rounded-xl px-5 py-3 bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors">
+              📮 提交收录申请
+            </button>
+            <span class="text-xs text-gray-400" id="submit-hint">免费收录 · 5 天内出审核结论</span>
+          </div>
+        </form>
+
+        <!-- 提交成功 -->
+        <div id="api-result" class="hidden mt-6 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 p-4 sm:p-5">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 grid place-items-center text-lg flex-none">✓</div>
+            <div class="flex-1">
+              <h3 class="font-bold text-gray-900 dark:text-white mb-1">已提交，申请已写入收录处理清单</h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
+                编号 <span id="api-id" class="font-mono text-indigo-600"></span> · 确认邮件<span id="api-ack">已发到您的邮箱</span>（noreply@tagindex.cn，没收到请看垃圾箱）。
+              </p>
+              <p class="text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
+                审核一般 5 天内出结论，结果会再发一封邮件到 <strong id="api-email"></strong>。如需补充资料，直接回复确认邮件即可。
+              </p>
+              <div class="flex flex-wrap gap-2.5 mt-3">
+                <button type="button" id="again-btn" class="inline-flex items-center gap-2 text-sm font-bold rounded-xl px-4 py-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600 hover:border-indigo-400 transition-colors">再提交一个</button>
+                <a href="/tools" class="inline-flex items-center gap-2 text-sm rounded-xl px-4 py-2 text-indigo-600 hover:underline">看看已收录的工具</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 生成结果（在线提交不可用时的回退） -->
+        <div id="mail-result" class="hidden mt-6 rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/40 p-4 sm:p-5">
+          <h3 class="font-bold text-gray-900 dark:text-white mb-1">已生成邮件内容</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">
+            收件人 <strong>hi@tagindex.cn</strong> · 点「打开邮件客户端」后确认发送即可；没有邮件客户端就复制内容手动发送。
+          </p>
+          <pre id="mail-preview" class="text-xs text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-700 rounded-xl p-3.5 overflow-x-auto whitespace-pre-wrap leading-relaxed"></pre>
+          <div class="flex flex-wrap gap-2.5 mt-4">
+            <a id="mail-link" href="#" class="inline-flex items-center gap-2 font-bold text-sm rounded-xl px-4 py-2.5 bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">打开邮件客户端</a>
+            <button type="button" id="copy-mail" class="inline-flex items-center gap-2 font-bold text-sm rounded-xl px-4 py-2.5 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-600 hover:border-indigo-400 transition-colors">复制邮件内容</button>
+            <a href="mailto:hi@tagindex.cn" class="inline-flex items-center gap-2 text-sm rounded-xl px-4 py-2.5 text-indigo-600 hover:underline">或直接写邮件到 hi@tagindex.cn</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="mb-10">
+      <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">常见问题</h2>
+      <div class="space-y-3">
+        {faqs.map((f) => (
+          <details class="rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 group">
+            <summary class="cursor-pointer font-bold text-sm text-gray-900 dark:text-white list-none flex items-start justify-between gap-3">
+              <span>{f.q}</span>
+              <span class="text-indigo-500 group-open:hidden flex-none">+</span>
+              <span class="text-indigo-500 hidden group-open:block flex-none">−</span>
+            </summary>
+            <p class="mt-2.5 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <p class="text-xs text-gray-400 dark:text-gray-500 text-center pb-4">
+      还没想好要写什么？看 <a href="/tools" class="text-indigo-600 hover:underline">已收录的 {CATEGORIES.length} 大分类工具</a> 或 <a href="/about" class="text-indigo-600 hover:underline">收录标准</a>
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('submission') as HTMLFormElement | null;
+  const errBox = document.getElementById('form-error');
+  const apiBox = document.getElementById('api-result');
+  const resultBox = document.getElementById('mail-result');
+  const preview = document.getElementById('mail-preview');
+  const mailLink = document.getElementById('mail-link') as HTMLAnchorElement | null;
+  const buildBtn = document.getElementById('build-mail');
+  const copyBtn = document.getElementById('copy-mail');
+
+  function showError(msg: string) {
+    if (!errBox) return;
+    errBox.textContent = msg;
+    errBox.classList.remove('hidden');
+    errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function valueOf(id: string): string {
+    const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
+    return el ? el.value.trim() : '';
+  }
+  function normalizeUrl(u: string): string {
+    if (!u) return '';
+    return /^https?:\/\//i.test(u) ? u : 'https://' + u.replace(/^\/+/, '');
+  }
+
+  function buildBody(): { subject: string; body: string } {
+    const name = valueOf('f-name');
+    const url = normalizeUrl(valueOf('f-url'));
+    const desc = valueOf('f-desc');
+    const cat = valueOf('f-cat');
+    const pricing = valueOf('f-pricing');
+    const region = valueOf('f-region');
+    const email = valueOf('f-email');
+    const note = valueOf('f-note');
+    const platforms = Array.from(document.querySelectorAll('#f-platforms input:checked') as NodeListOf<HTMLInputElement>).map((i) => i.value);
+    const whoEl = document.querySelector('input[name="who"]:checked') as HTMLInputElement | null;
+    const who = whoEl ? whoEl.value : '';
+    const kindEl = document.querySelector('input[name="kind"]:checked') as HTMLInputElement | null;
+    const isUpdate = (kindEl ? kindEl.value : 'new') === 'update';
+
+    const lines: string[] = [
+      `提交类型：${isUpdate ? '更新已有收录' : '新收录'}`,
+      `工具名称：${name}`,
+      `官网地址：${url}`,
+      `一句话介绍：${desc}`,
+      `分类：${cat || '未填'}`,
+      `定价类型：${pricing || '未填'}`,
+      `地区：${region || '未填'}`,
+      `支持平台：${platforms.length ? platforms.join('、') : '未填'}`,
+      `联系邮箱：${email}`,
+      `称呼：${valueOf('f-contact') || '未填'}`,
+      `提交者身份：${who || '未填'}`,
+    ];
+    if (note) lines.push(`备注：${note}`);
+    lines.push('', '—— 来自 TagIndex 提交收录页 https://tagindex.cn/submit/');
+    return {
+      subject: `${isUpdate ? '更新申请' : '收录申请'}｜${name}`,
+      body: lines.join('\n'),
+    };
+  }
+
+  function validate(): string {
+    const name = valueOf('f-name');
+    const url = valueOf('f-url');
+    const desc = valueOf('f-desc');
+    const cat = valueOf('f-cat');
+    const email = valueOf('f-email');
+    if (!name) return '请填写「工具名称」。';
+    if (!url) return '请填写「官网地址」。';
+    if (!/^[^\s]+\.[^\s]{2,}$/.test(url.replace(/^https?:\/\//i, '').split('/')[0])) return '「官网地址」看起来不是有效网址，请检查（例：https://example.com）。';
+    if (!desc) return '请填写「一句话介绍」。';
+    if (desc.length > 60) return '「一句话介绍」请控制在 60 字内。';
+    if (!cat) return '请选择「分类」（不确定可选最后一项，由编辑帮忙归类）。';
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return '请填写有效的「联系邮箱」。';
+    return '';
+  }
+
+  function formParams(): URLSearchParams {
+    const platforms = Array.from(document.querySelectorAll('#f-platforms input:checked') as NodeListOf<HTMLInputElement>).map((i) => i.value);
+    const whoEl = document.querySelector('input[name="who"]:checked') as HTMLInputElement | null;
+    const hpEl = document.getElementById('f-hp') as HTMLInputElement | null;
+    const kindEl = document.querySelector('input[name="kind"]:checked') as HTMLInputElement | null;
+    const p = new URLSearchParams();
+    p.set('kind', kindEl ? kindEl.value : 'new');
+    p.set('name', valueOf('f-name'));
+    p.set('url', normalizeUrl(valueOf('f-url')));
+    p.set('desc', valueOf('f-desc'));
+    p.set('category', valueOf('f-cat'));
+    p.set('pricing', valueOf('f-pricing'));
+    p.set('region', valueOf('f-region'));
+    p.set('platform', platforms.join(','));
+    p.set('email', valueOf('f-email'));
+    p.set('contact', valueOf('f-contact'));
+    p.set('who', whoEl ? whoEl.value : '');
+    p.set('note', valueOf('f-note'));
+    p.set('hp', hpEl ? hpEl.value : '');
+    return p;
+  }
+
+  function showMailto(subject: string, body: string) {
+    const mailto = `mailto:hi@tagindex.cn?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (preview) preview.textContent = `收件人：hi@tagindex.cn\n主题：${subject}\n\n${body}`;
+    if (mailLink) mailLink.href = mailto;
+    resultBox?.classList.remove('hidden');
+    resultBox?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  if (buildBtn) {
+    buildBtn.addEventListener('click', async () => {
+      if (!form) return;
+      if (errBox) errBox.classList.add('hidden');
+      apiBox?.classList.add('hidden');
+      resultBox?.classList.add('hidden');
+      const err = validate();
+      if (err) { showError(err); return; }
+      const hintEl = document.getElementById('submit-hint');
+      const oldHint = hintEl ? hintEl.textContent : '';
+      buildBtn.setAttribute('disabled', 'disabled');
+      if (hintEl) hintEl.textContent = '提交中…';
+      let data: { ok?: boolean; id?: string; ack?: boolean; error?: string } | null = null;
+      try {
+        const res = await fetch('/api/submit.ashx', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: formParams().toString(),
+        });
+        const ct = res.headers.get('content-type') || '';
+        if (ct.indexOf('application/json') >= 0) data = await res.json();
+      } catch { data = null; }
+      buildBtn.removeAttribute('disabled');
+      if (hintEl) hintEl.textContent = oldHint;
+
+      if (data && data.ok) {
+        const idEl = document.getElementById('api-id'); if (idEl) idEl.textContent = data.id || '';
+        const emEl = document.getElementById('api-email'); if (emEl) emEl.textContent = valueOf('f-email');
+        const ackEl = document.getElementById('api-ack'); if (ackEl) ackEl.textContent = data.ack ? '已发到您的邮箱' : '稍后发出';
+        form.reset();
+        apiBox?.classList.remove('hidden');
+        apiBox?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      if (data && data.ok === false && data.error) { showError(String(data.error)); return; }
+      // 在线通道不可用（例如服务端尚未就绪）：回退到邮件方式
+      const { subject, body } = buildBody();
+      showMailto(subject, body);
+    });
+  }
+
+  const againBtn = document.getElementById('again-btn');
+  againBtn?.addEventListener('click', () => {
+    apiBox?.classList.add('hidden');
+    document.getElementById('form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      if (!preview) return;
+      const text = preview.textContent || '';
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyBtn.textContent = '已复制 ✓';
+      setTimeout(() => { copyBtn.textContent = '复制邮件内容'; }, 2000);
+    });
+  }
+</script>

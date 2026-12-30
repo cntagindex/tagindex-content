@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DailyDay from '../../components/DailyDay.astro';
+import { ALL_DATES, LATEST_DATE, UPDATED_AT, getDay, getSiblings, getMeta } from '../../lib/daily';
+import { breadcrumbSchema } from '../../lib/site';
+
+const day = LATEST_DATE ? getDay(LATEST_DATE) : null;
+const sib = LATEST_DATE ? getSiblings(LATEST_DATE) : { prev: null, next: null };
+const meta = LATEST_DATE ? getMeta(LATEST_DATE) : undefined;
+
+const schemas = [
+  breadcrumbSchema([{ name: '首页', path: '/' }, { name: '每日热点', path: '/daily' }]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `TagIndex 每日热点 · ${LATEST_DATE}`,
+    description: 'AI 看点、数据热点、全网热榜与每日电影资讯的每日聚合页，按日归档，可按人物与事件回看。',
+    url: 'https://tagindex.cn/daily/',
+    inLanguage: 'zh-CN',
+    isPartOf: { '@type': 'WebSite', name: 'TagIndex', url: 'https://tagindex.cn/' },
+  },
+];
+---
+
+<BaseLayout
+  title={`每日热点 ${LATEST_DATE} · AI / 数据 / 全网热榜 / 电影资讯`}
+  description={`TagIndex 每日热点：聚合 ${LATEST_DATE} 的 AI 看点、数据热点、全网热榜与每日电影资讯，历史按日归档，可按人物、机构与事件主题回看。`}
+  ogType="article"
+  publishedAt={LATEST_DATE}
+  updatedAt={LATEST_DATE}
+  schemas={schemas}
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-xs text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a> <span class="mx-1">/</span> <span class="text-gray-600">每日热点</span>
+    </nav>
+
+    <!-- 页头 -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">
+          <span class="gradient-text">每日热点</span>
+          <span class="text-base font-medium text-gray-400 ml-2">四份日报 · 一页看完</span>
+        </h1>
+        <p class="text-xs text-gray-400 mt-1">
+          更新于 {UPDATED_AT} · 已累计 {ALL_DATES.length} 天 · 每日 07:00 自动归档
+          {meta ? ` · 今日 ${meta.has.length}/4 份已就绪` : ''}
+        </p>
+      </div>
+      <div class="flex gap-2 text-sm">
+        <a href="/daily/archive/" class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600">🗓️ 历史归档</a>
+        <a href="/daily/topics/" class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600">🏷️ 人物 / 事件</a>
+      </div>
+    </div>
+
+    {day ? (
+      <DailyDay day={day} prev={sib.prev} next={sib.next} totalDays={ALL_DATES.length} latestDate={LATEST_DATE} />
+    ) : (
+      <p class="text-sm text-gray-400 bg-gray-50 rounded-xl p-6">还没有每日内容。等当天 07:00 的归档任务跑完就会出现在这里。</p>
+    )}
+
+    <!-- 数据来源说明 -->
+    <section class="mt-10 rounded-2xl border border-gray-100 bg-gray-50/60 p-5 text-xs text-gray-500 leading-relaxed">
+      <div class="font-semibold text-gray-700 mb-1">关于每日热点</div>
+      <p>每天 03:00–06:30 由四个定时任务分别产出：全网热榜雷达（微博 / 抖音 / 今日头条 / B 站 / 小红书）、AI 看点（社媒素材与原文出处）、数据热点（10 源采集 + 打分点评）、MovieWatch 电影资讯（TMDB 元数据）。07:00 归集进站并保留历史，所有条目均带原始链接，站内只做聚合与索引。</p>
+    </section>
+
+    <!-- 站内导航 -->
+    <nav class="mt-8 flex flex-wrap gap-2 text-sm">
+      <a href="/" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600">← 回工具索引</a>
+      <a href="/tools" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600">全部 AI 工具</a>
+      <a href="/daily/archive/" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600">往期每日热点</a>
+    </nav>
+  </div>
+</BaseLayout>

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "text-writing",
+    "name": "AI写作",
+    "icon": "✍️",
+    "description": "文案、论文、小说、翻译等文字生成工具",
+    "color": "#6366f1",
+    "tags": ["写作", "文案", "翻译", "改写", "续写", "校对"]
+  },
+  {
+    "id": "image-design",
+    "name": "AI绘画设计",
+    "icon": "🎨",
+    "description": "图片生成、设计、修图、视频制作工具",
+    "color": "#ec4899",
+    "tags": ["绘画", "设计", "修图", "视频", "动画", "3D"]
+  },
+  {
+    "id": "code-dev",
+    "name": "AI编程",
+    "icon": "💻",
+    "description": "代码生成、补全、调试、部署工具",
+    "color": "#06b6d4",
+    "tags": ["编程", "代码", "调试", "Copilot", "低代码"]
+  },
+  {
+    "id": "office-productivity",
+    "name": "AI办公",
+    "icon": "📊",
+    "description": "PPT、Excel、会议纪要、邮件等办公提效工具",
+    "color": "#f59e0b",
+    "tags": ["PPT", "Excel", "会议", "邮件", "文档", "笔记"]
+  },
+  {
+    "id": "marketing-seo",
+    "name": "AI营销",
+    "icon": "📢",
+    "description": "SEO、社交媒体、广告投放、数据分析工具",
+    "color": "#ef4444",
+    "tags": ["SEO", "社媒", "广告", "分析", "邮件营销", "短视频"]
+  },
+  {
+    "id": "chatbot-agent",
+    "name": "AI对话智能体",
+    "icon": "🤖",
+    "description": "大语言模型、聊天机器人、AI Agent平台",
+    "color": "#8b5cf6",
+    "tags": ["LLM", "聊天", "Agent", "RAG", "工作流"]
+  },
+  {
+    "id": "audio-voice",
+    "name": "AI音频语音",
+    "icon": "🎵",
+    "description": "语音合成、音乐生成、配音、转录工具",
+    "color": "#10b981",
+    "tags": ["TTS", "音乐", "配音", "转录", "播客", "音效"]
+  },
+  {
+    "id": "education-learning",
+    "name": "AI教育学习",
+    "icon": "📚",
+    "description": "学习助手、题库、知识管理、阅读工具",
+    "color": "#0ea5e9",
+    "tags": ["学习", "题库", "阅读", "记忆", "考试", "研究"]
+  },
+  {
+    "id": "data-analysis",
+    "name": "AI数据分析",
+    "icon": "📈",
+    "description": "数据可视化、BI、预测分析、报表工具",
+    "color": "#14b8a6",
+    "tags": ["BI", "可视化", "预测", "报表", "SQL", "ETL"]
+  }
+]

@@ -1,0 +1,167 @@
+[
+ {
+  "id": "sample-role",
+  "type": "role",
+  "emoji": "🧑‍💻",
+  "label": "Sample role: indie developer",
+  "tagline": "Write code, build pages, and write copy — ship a product solo",
+  "title": "Sample scene: AI tools for indie developers",
+  "description": "Sample scene data for demonstrating the schema (not production content).",
+  "h1": "AI tools for indie developers (sample)",
+  "lead": "This is sample scene data used to demonstrate the schema of scenes.en.full.json.",
+  "quick": [
+   {
+    "task": "Generate a slide deck",
+    "sub": "Topic → outline → slides",
+    "first": "sample-slides",
+    "alt": [
+     "sample-writer"
+    ]
+   }
+  ],
+  "picks": [
+   {
+    "slug": "sample-code",
+    "fit": "写代码",
+    "why": "Sample reason: 写代码",
+    "note": "Sample note."
+   },
+   {
+    "slug": "sample-writer",
+    "fit": "写文案",
+    "why": "Sample reason: 写文案",
+    "note": "Sample note."
+   },
+   {
+    "slug": "sample-image",
+    "fit": "做配图",
+    "why": "Sample reason: 做配图",
+    "note": "Sample note."
+   }
+  ],
+  "steps": [
+   {
+    "k": "STEP 1",
+    "title": "写代码",
+    "desc": "Sample step description.",
+    "slugs": [
+     "sample-code"
+    ]
+   },
+   {
+    "k": "STEP 2",
+    "title": "写文案",
+    "desc": "Sample step description.",
+    "slugs": [
+     "sample-writer"
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "Sample question?",
+    "a": "Sample answer."
+   }
+  ],
+  "related": [
+   "sample-task"
+  ],
+  "match": {
+   "tags": [
+    "编程",
+    "写作"
+   ],
+   "keywords": [
+    "独立开发者",
+    "开发者"
+   ],
+   "categories": [
+    "code-dev",
+    "text-writing"
+   ]
+  },
+  "reviewed_at": "2026-01-10"
+ },
+ {
+  "id": "sample-task",
+  "type": "task",
+  "emoji": "📊",
+  "label": "Sample task: make a slide deck",
+  "tagline": "Write code, build pages, and write copy — ship a product solo",
+  "title": "Sample scene: AI tools to make a slide deck",
+  "description": "Sample scene data for demonstrating the schema (not production content).",
+  "h1": "AI tools for making slides (sample)",
+  "lead": "This is sample scene data used to demonstrate the schema of scenes.en.full.json.",
+  "quick": [
+   {
+    "task": "Generate a slide deck",
+    "sub": "Topic → outline → slides",
+    "first": "sample-slides",
+    "alt": [
+     "sample-writer"
+    ]
+   }
+  ],
+  "picks": [
+   {
+    "slug": "sample-slides",
+    "fit": "快速生成",
+    "why": "Sample reason: 快速生成",
+    "note": "Sample note."
+   },
+   {
+    "slug": "sample-writer",
+    "fit": "写讲稿",
+    "why": "Sample reason: 写讲稿",
+    "note": "Sample note."
+   },
+   {
+    "slug": "sample-image",
+    "fit": "配图",
+    "why": "Sample reason: 配图",
+    "note": "Sample note."
+   }
+  ],
+  "steps": [
+   {
+    "k": "STEP 1",
+    "title": "写大纲",
+    "desc": "Sample step description.",
+    "slugs": [
+     "sample-writer"
+    ]
+   },
+   {
+    "k": "STEP 2",
+    "title": "生成页面",
+    "desc": "Sample step description.",
+    "slugs": [
+     "sample-slides"
+    ]
+   }
+  ],
+  "faq": [
+   {
+    "q": "Sample question?",
+    "a": "Sample answer."
+   }
+  ],
+  "related": [
+   "sample-role"
+  ],
+  "match": {
+   "tags": [
+    "PPT",
+    "演示"
+   ],
+   "keywords": [
+    "做PPT",
+    "演示文稿"
+   ],
+   "categories": [
+    "office-productivity"
+   ]
+  },
+  "reviewed_at": "2026-01-10"
+ }
+]

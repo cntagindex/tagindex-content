@@ -1,0 +1,48 @@
+---
+import type { ToolItem } from '../lib/tools';
+import { PRICING_META, REGION_LABEL } from '../lib/site';
+import ToolLogo from './ToolLogo.astro';
+
+export type { ToolItem };
+
+const { tool, showCategory = false } = Astro.props as { tool: ToolItem; showCategory?: boolean };
+
+const pricing = PRICING_META[tool.pricing] || {
+  label: tool.pricing,
+  cls: 'bg-gray-50 text-gray-600 border-gray-200',
+};
+---
+
+<a href={`/tools/${tool.slug}`} data-added={tool.added || ''} class="tool-card block bg-white rounded-xl border border-gray-100 p-5 hover:border-indigo-200">
+  <div class="flex items-start justify-between mb-3">
+    <div class="flex items-center gap-3">
+      <ToolLogo tool={tool} size="md" />
+      <div>
+        <h3 class="font-semibold text-gray-900 text-sm leading-tight">{tool.nameCN}</h3>
+        <p class="text-xs text-gray-400">{tool.name}</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="text-xs text-gray-500 mb-2 line-clamp-2 leading-relaxed">{tool.description}</p>
+  {tool.added && (
+    <div class="text-xs text-gray-300 mb-2">📅 {tool.added}</div>
+  )}
+
+  <div class="flex flex-wrap gap-1.5 mb-1">
+    <span class={`inline-block px-2 py-0.5 rounded-full text-xs font-medium border ${pricing.cls}`}>
+      {pricing.label}
+    </span>
+    <span class="inline-block px-2 py-0.5 rounded-full text-xs text-gray-500 bg-gray-50 border border-gray-200">
+      {REGION_LABEL[tool.region] || tool.region || '地区待补充'}
+    </span>
+    {tool.tags.slice(0, 3).map(tag => (
+      <span class="inline-block px-2 py-0.5 rounded-full text-xs text-indigo-600 bg-indigo-50 border border-indigo-100">
+        {tag}
+      </span>
+    ))}
+    {tool.tags.length > 3 && (
+      <span class="text-xs text-gray-400">+{tool.tags.length - 3}</span>
+    )}
+  </div>
+</a>

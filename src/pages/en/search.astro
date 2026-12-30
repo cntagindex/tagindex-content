@@ -1,0 +1,209 @@
+---
+import EnLayout from '../../layouts/EnLayout.astro';
+---
+
+<EnLayout title="Search AI tools" description="Search the TagIndex directory by tool name, use case, tag or feature." noindex={true}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <form id="en-search-form" class="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2 mb-6" role="search" action="/en/search/" method="GET">
+      <svg class="w-5 h-5 flex-none" viewBox="0 0 24 24" fill="none" stroke="url(#enGrad)" stroke-width="2" stroke-linecap="round"><defs><linearGradient id="enGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="en-q" name="q" type="search" autocomplete="off" placeholder="Search tools, use cases or tags" class="flex-1 min-w-0 border-0 bg-transparent outline-none text-base py-2 text-gray-900" aria-label="Search AI tools" />
+      <button type="submit" class="px-5 py-2 rounded-lg text-sm font-medium text-white" style="background:linear-gradient(135deg,#6366f1,#06b6d4)">Search</button>
+    </form>
+
+    <div id="en-header" class="mb-5 hidden">
+      <h1 class="text-xl font-bold text-gray-900">Results for <span class="gradient-text" id="en-query"></span></h1>
+      <p class="text-gray-500 mt-1"><strong class="text-indigo-600" id="en-count">0</strong> matching tools</p>
+    </div>
+
+    <div id="en-scene-results" class="mb-6 hidden">
+      <div class="text-xs font-semibold text-gray-400 tracking-wide uppercase mb-2">Use cases</div>
+      <div id="en-scene-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </div>
+
+    <div id="en-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    <div id="en-initial" class="text-center py-16">
+      <h2 class="text-lg font-semibold text-gray-700 mb-2">Search AI tools</h2>
+      <p class="text-gray-400">Try a tool name, a use case (slides, subtitles, OCR) or a tag.</p>
+    </div>
+    <div id="en-empty" class="text-center py-16 hidden">
+      <h2 class="text-lg font-semibold text-gray-700 mb-2">No matching tools</h2>
+      <p class="text-gray-400 mb-6">Try another keyword, or browse categories and tags.</p>
+      <div class="flex gap-4 justify-center text-sm">
+        <a href="/en/categories/" class="text-indigo-600 hover:text-indigo-800 font-medium">Categories →</a>
+        <a href="/en/tags/" class="text-indigo-600 hover:text-indigo-800 font-medium">Tags →</a>
+      </div>
+    </div>
+  </div>
+</EnLayout>
+
+<script>
+  interface Row {
+    slug: string; name: string; icon: string; logo?: string; logoOnDark?: boolean;
+    descriptionEn: string; pricingEn: string; pricingCls: string; regionEn: string; tagsEn: string[]; added: string;
+  }
+  const input = document.getElementById('en-q') as HTMLInputElement | null;
+  const header = document.getElementById('en-header')!;
+  const queryEl = document.getElementById('en-query')!;
+  const countEl = document.getElementById('en-count')!;
+  const resultsEl = document.getElementById('en-results')!;
+  const initialEl = document.getElementById('en-initial')!;
+  const emptyEl = document.getElementById('en-empty')!;
+  const sceneWrap = document.getElementById('en-scene-results')!;
+  const sceneList = document.getElementById('en-scene-list')!;
+
+  interface SceneDoc {
+    id: string; type: string; emoji: string;
+    zh: { label: string; tagline: string; hay: string };
+    en: { label: string; tagline: string; hay: string };
+  }
+  let sceneDocs: SceneDoc[] | null = null;
+  async function loadScenes(): Promise<SceneDoc[]> {
+    if (!sceneDocs) sceneDocs = (await (await fetch('/data/scenes-search.json')).json()) as SceneDoc[];
+    return sceneDocs;
+  }
+  function matchScenes(docs: SceneDoc[], q: string): SceneDoc[] {
+    const ql = q.toLowerCase().replace(/\s+/g, ' ').trim();
+    const compact = ql.replace(/\s+/g, '');
+    if (!ql) return [];
+    const scored: { d: SceneDoc; s: number; i: number }[] = [];
+    docs.forEach((d, i) => {
+      const e = d.en;
+      const label = e.label.toLowerCase();
+      const tagline = e.tagline.toLowerCase();
+      const hay = e.hay || '';
+      let s = 0;
+      if (label.includes(ql)) s = 6;
+      else if (tagline.includes(ql)) s = 5;
+      else if (hay.includes(ql)) s = 4;
+      else if (/[\u4e00-\u9fff]/.test(compact)) {
+        const grams: string[] = [];
+        for (let k = 0; k < compact.length - 1; k++) grams.push(compact.slice(k, k + 2));
+        const chars = [...new Set(compact.split(''))];
+        const total = grams.length * 2 + chars.length;
+        let hit = 0;
+        for (const g of grams) if (hay.includes(g)) hit += 2;
+        for (const c of chars) if (hay.includes(c)) hit += 1;
+        const ratio = total ? hit / total : 0;
+        if (ratio >= 0.5) s = 1 + ratio * 2;
+      } else {
+        const words = ql.split(/\s+/).filter((w) => w.length >= 2);
+        if (words.length) {
+          const hits = words.filter((w) => hay.includes(w)).length;
+          if (hits === words.length) s = 2 + words.length * 0.3;
+          else if (hits / words.length >= 0.5) s = hits / words.length;
+        }
+      }
+      if (s > 0) scored.push({ d, s, i });
+    });
+    return scored.sort((a, b) => b.s - a.s || a.i - b.i).slice(0, 4).map((x) => x.d);
+  }
+  let rows: Row[] | null = null;
+  let seq = 0;
+
+  async function loadRows(): Promise<Row[]> {
+    if (!rows) {
+      const r = await fetch('/data/tools-search.json');
+      rows = (await r.json()) as Row[];
+    }
+    return rows;
+  }
+
+  function esc(s: string) {
+    return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+  }
+
+  function searchLocal(list: Row[], q: string): Row[] {
+    const needles = q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!needles.length) return [];
+    const hits: { t: Row; tier: number; i: number }[] = [];
+    list.forEach((t, i) => {
+      const name = t.name.toLowerCase();
+      const slug = t.slug.toLowerCase();
+      const tags = (t.tagsEn || []).join(' ').toLowerCase();
+      const desc = (t.descriptionEn || '').toLowerCase();
+      const hay = `${name} ${slug} ${tags} ${desc}`;
+      if (!needles.every((n) => hay.includes(n))) return;
+      let tier = 4;
+      if (name.startsWith(needles[0]) || slug === needles[0]) tier = 0;
+      else if (name.includes(needles[0]) || slug.includes(needles[0])) tier = 1;
+      else if (tags.includes(needles[0])) tier = 2;
+      else if (desc.includes(needles[0])) tier = 3;
+      hits.push({ t, tier, i });
+    });
+    hits.sort((a, b) => a.tier - b.tier || a.i - b.i);
+    return hits.map((h) => h.t);
+  }
+
+  function card(t: Row) {
+    const logo = t.logo
+      ? `<span class="inline-flex shrink-0 items-center justify-center rounded-xl overflow-hidden w-10 h-10 ${t.logoOnDark ? 'bg-gray-800' : 'bg-gray-50 border border-gray-100'}"><img src="${esc(t.logo)}" alt="" loading="lazy" class="w-full h-full object-contain p-[6%]"></span>`
+      : `<span class="inline-flex shrink-0 items-center justify-center w-10 h-10 text-2xl">${esc(t.icon)}</span>`;
+    const tags = (t.tagsEn || []).slice(0, 3).map((g) => `<span class="inline-block px-2 py-0.5 rounded-full text-xs text-indigo-600 bg-indigo-50 border border-indigo-100">${esc(g)}</span>`).join('');
+    return `<a href="/en/tools/${esc(t.slug)}/" class="tool-card block bg-white rounded-xl border border-gray-100 p-5 hover:border-indigo-200">
+      <div class="flex items-center gap-3 mb-3">${logo}<div><h3 class="font-semibold text-gray-900 text-sm leading-tight">${esc(t.name)}</h3><p class="text-xs text-gray-400">${esc(t.pricingEn)} · ${esc(t.regionEn)}</p></div></div>
+      <p class="text-xs text-gray-500 mb-2 line-clamp-2 leading-relaxed">${esc(t.descriptionEn)}</p>
+      <div class="flex flex-wrap gap-1.5">${tags}</div>
+    </a>`;
+  }
+
+  async function run(q: string, push = true) {
+    const nq = q.trim();
+    if (push) history.replaceState(null, '', nq ? `/en/search/?q=${encodeURIComponent(nq)}` : '/en/search/');
+    const my = ++seq;
+    if (!nq) {
+      header.classList.add('hidden');
+      resultsEl.innerHTML = '';
+      sceneWrap.classList.add('hidden');
+      sceneList.innerHTML = '';
+      emptyEl.classList.add('hidden');
+      initialEl.classList.remove('hidden');
+      document.title = 'Search AI tools | TagIndex';
+      return;
+    }
+    const [list, docs] = await Promise.all([loadRows(), loadScenes()]);
+    if (my !== seq) return;
+    const found = searchLocal(list, nq);
+    const scenes = matchScenes(docs, nq);
+    initialEl.classList.add('hidden');
+    header.classList.remove('hidden');
+    queryEl.textContent = `"${nq}"`;
+    document.title = `Search: ${nq} | TagIndex`;
+    countEl.textContent = String(found.length);
+    if (scenes.length > 0) {
+      sceneList.innerHTML = scenes
+        .map(
+          (s) => `<a href="/en/scenes/${s.id}/" class="bg-white rounded-xl border border-gray-100 p-4 hover:border-indigo-200 transition-colors block">
+            <div class="flex items-center gap-2 mb-1"><span class="text-lg">${esc(s.emoji)}</span><span class="font-semibold text-sm text-gray-900">${esc(s.en.label)}</span></div>
+            <p class="text-xs text-gray-500 leading-relaxed">${esc(s.en.tagline)}</p>
+          </a>`,
+        )
+        .join('');
+      sceneWrap.classList.remove('hidden');
+    } else {
+      sceneWrap.classList.add('hidden');
+      sceneList.innerHTML = '';
+    }
+    if (found.length === 0) {
+      resultsEl.innerHTML = '';
+      if (scenes.length === 0) emptyEl.classList.remove('hidden');
+      else emptyEl.classList.add('hidden');
+    } else {
+      emptyEl.classList.add('hidden');
+      resultsEl.innerHTML = found.slice(0, 60).map(card).join('');
+    }
+  }
+
+  let timer: number | undefined;
+  input?.addEventListener('input', () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => run(input?.value || ''), 100);
+  });
+  document.getElementById('en-search-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    run(input?.value || '');
+  });
+  const initQ = (new URLSearchParams(location.search).get('q') || '').trim();
+  if (input) input.value = initQ;
+  run(initQ, false);
+</script>

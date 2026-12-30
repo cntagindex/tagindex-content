@@ -1,0 +1,38 @@
+---
+// 工具 logo：优先显示官方 logo（/logos/<slug>.png|svg），拿不到官方 logo 时回退 icon emoji
+interface Props {
+  tool: { slug: string; name: string; icon: string; logo?: string; logoOnDark?: boolean };
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  class?: string;
+}
+const { tool, size = 'md', class: cls = '' } = Astro.props as Props;
+
+const DIMS: Record<string, string> = {
+  xs: 'w-5 h-5 text-base',
+  sm: 'w-8 h-8 text-lg',
+  md: 'w-10 h-10 text-2xl',
+  lg: 'w-16 h-16 text-5xl',
+  xl: 'w-20 h-20 text-6xl',
+};
+const dim = DIMS[size] || DIMS.md;
+---
+
+{tool.logo ? (
+  <span
+    class={`inline-flex shrink-0 items-center justify-center rounded-xl overflow-hidden ${
+      tool.logoOnDark ? 'bg-gray-800' : 'bg-gray-50 border border-gray-100'
+    } ${dim} ${cls}`}
+  >
+    <img
+      src={tool.logo}
+      alt={`${tool.name} logo`}
+      width="128"
+      height="128"
+      loading="lazy"
+      decoding="async"
+      class="w-full h-full object-contain p-[6%]"
+    />
+  </span>
+) : (
+  <span class={`inline-flex shrink-0 items-center justify-center ${dim} ${cls}`}>{tool.icon}</span>
+)}

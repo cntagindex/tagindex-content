@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { TOPICS, TOPICS_UPDATED_AT, KIND_LABEL } from '../../../lib/daily';
+import { breadcrumbSchema } from '../../../lib/site';
+
+const all = Object.values(TOPICS) as any[];
+const order = ['person', 'org', 'event'];
+const groups = order.map((kind) => ({
+  kind,
+  label: KIND_LABEL[kind] || kind,
+  rows: all.filter((t) => t.kind === kind).sort((a, b) => (b.count || 0) - (a.count || 0)),
+}));
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '每日热点', path: '/daily' },
+    { name: '人物 / 事件', path: '/daily/topics' },
+  ]),
+];
+---
+
+<BaseLayout
+  title="每日热点 · 人物与事件索引"
+  description={`按人物、公司机构与事件主题聚合 TagIndex 每日热点内容，共 ${all.length} 个主题，每个主题都有跨天时间线。`}
+  schemas={schemas}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-xs text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a> <span class="mx-1">/</span>
+      <a href="/daily/" class="hover:text-indigo-600">每日热点</a> <span class="mx-1">/</span>
+      <span class="text-gray-600">人物 / 事件</span>
+    </nav>
+
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-2">🏷️ 人物与事件索引</h1>
+    <p class="text-sm text-gray-500 mb-2">
+      把每天四份日报里的条目按<strong>人物、公司机构、事件主题</strong>归并，点进去能看到跨天时间线。
+    </p>
+    <p class="text-xs text-gray-400 mb-8">数据更新于 {TOPICS_UPDATED_AT} · 共 {all.length} 个主题 · 新增主题只需扩充 scripts/daily_ingest.py 的词典</p>
+
+    {groups.map((g) => (
+      <section class="mb-10">
+        <h2 class="text-lg font-bold text-gray-800 mb-3">{g.label} <span class="text-sm font-normal text-gray-400">{g.rows.length} 个</span></h2>
+        {g.rows.length === 0 ? (
+          <p class="text-sm text-gray-400">暂无。</p>
+        ) : (
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {g.rows.map((t) => (
+              <a href={`/daily/topics/${t.slug}/`} class="bg-white rounded-xl border border-gray-100 p-4 hover:border-indigo-200 transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-gray-800">{t.label}</span>
+                  <span class="text-xs text-indigo-600">{t.count} 条</span>
+                </div>
+                <div class="text-xs text-gray-400 mt-1">
+                  {t.dates?.length || 0} 天出现{t.dates?.[0] ? ` · 最近 ${t.dates[0]}` : ''}
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+    ))}
+  </div>
+</BaseLayout>

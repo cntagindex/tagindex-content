@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolLogo from '../../components/ToolLogo.astro';
+import { TOOLS, byAddedDesc } from '../../lib/tools';
+import { CATEGORIES } from '../../lib/content';
+import { PRICING_META, abs, breadcrumbSchema, itemListSchema } from '../../lib/site';
+
+const groups = CATEGORIES.map((cat) => ({
+  cat,
+  tools: TOOLS.filter((t) => t.category === cat.id).sort(byAddedDesc),
+})).filter((g) => g.tools.length > 0);
+
+const total = TOOLS.length;
+const pricingCount = new Map<string, number>();
+for (const t of TOOLS) pricingCount.set(t.pricing, (pricingCount.get(t.pricing) || 0) + 1);
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '全部工具', path: '/tools' },
+  ]),
+  itemListSchema(
+    'AI 工具索引',
+    TOOLS.slice(0, 100).map((t) => ({ name: t.nameCN, path: `/tools/${t.slug}` })),
+  ),
+];
+---
+
+<BaseLayout
+  title={`全部 AI 工具索引（${total} 款，按分类整理）`}
+  description={`TagIndex 收录的 ${total} 款 AI 工具总目录，按 AI写作、AI绘画、AI编程、AI办公、AI营销、AI对话智能体等 ${groups.length} 个分类整理，标注价格类型、支持平台与可用地区。`}
+  schemas={schemas}
+>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a><span class="mx-2">/</span><span class="text-gray-600">全部工具</span>
+    </nav>
+
+    <header class="mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">全部 AI 工具索引 <span class="text-base font-normal text-gray-400 ml-1">{total} 款</span></h1>
+      <div class="flex flex-wrap gap-2 text-xs">
+        {[...pricingCount.entries()].map(([k, v]) => (
+          <span class={`inline-block px-2.5 py-1 rounded-full border ${PRICING_META[k]?.cls || 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+            {k} {v}
+          </span>
+        ))}
+        <a href="/free" class="inline-block px-2.5 py-1 rounded-full border border-indigo-200 text-indigo-600 bg-indigo-50">→ 只看免费</a>
+        <a href="/compare" class="inline-block px-2.5 py-1 rounded-full border border-cyan-200 text-cyan-700 bg-cyan-50">→ 工具对比</a>
+      </div>
+    </header>
+
+    <nav class="bg-white rounded-xl border border-gray-100 p-4 mb-8 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+      {groups.map(({ cat, tools }) => (
+        <a href={`#${cat.id}`} class="text-gray-600 hover:text-indigo-600">
+          {cat.icon} {cat.name}<span class="text-gray-400 text-xs ml-1">{tools.length}</span>
+        </a>
+      ))}
+    </nav>
+
+    {groups.map(({ cat, tools }) => (
+      <section class="mb-10" id={cat.id}>
+        <div class="flex items-baseline gap-3 mb-3 flex-wrap">
+          <h2 class="text-lg font-bold text-gray-900">{cat.icon} {cat.name}</h2>
+          <span class="text-xs text-gray-400">{tools.length} 款</span>
+          <a href={`/categories/${cat.id}`} class="text-xs text-indigo-600 hover:text-indigo-800 ml-auto">分类页 →</a>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-50">
+          {tools.map((t) => (
+            <a href={`/tools/${t.slug}`} class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
+              <ToolLogo tool={t} size="sm" class="!w-7 !h-7 !text-lg" />
+              <div class="flex-1 min-w-0">
+                <span class="text-sm font-medium text-gray-900">{t.nameCN}</span>
+                <span class="text-xs text-gray-400 ml-2 hidden sm:inline">{t.name}</span>
+                <p class="text-xs text-gray-500 truncate">{t.description}</p>
+              </div>
+              <span class={`hidden sm:inline-block px-2 py-0.5 rounded-full text-xs border flex-shrink-0 ${PRICING_META[t.pricing]?.cls || 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+                {t.pricing}
+              </span>
+              <span class="text-xs text-gray-400 flex-shrink-0 hidden sm:inline">{t.region || '—'}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <p class="text-xs text-gray-400 leading-relaxed">
+      收录信息免费公开，不含付费排名。价格与功能以各工具官网为准；发现错误可邮件 hi@tagindex.cn 纠错。
+    </p>
+  </div>
+
+</BaseLayout>

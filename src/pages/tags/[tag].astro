@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { TOOLS, byAddedDesc } from '../../lib/tools';
+import { CATEGORIES } from '../../lib/content';
+import { tagSlug, breadcrumbSchema, itemListSchema } from '../../lib/site';
+
+export function getStaticPaths() {
+  const tagSet = new Set<string>();
+  for (const tool of TOOLS) for (const tag of tool.tags || []) tagSet.add(tag);
+  return [...tagSet].map((tag) => ({ params: { tag: tagSlug(tag) } }));
+}
+
+const { tag } = Astro.params;
+
+const slugToTag = new Map<string, string>();
+for (const tool of TOOLS) for (const tg of tool.tags || []) slugToTag.set(tagSlug(tg), tg);
+const decodedTag = slugToTag.get(tag!) || tag!;
+
+const filteredTools = TOOLS.filter((t) => (t.tags || []).some((tg) => tagSlug(tg) === tag)).sort(
+  byAddedDesc
+);
+
+// 标签共现：给内链与筛选建议
+const coCount = new Map<string, number>();
+for (const t of filteredTools) {
+  for (const tg of t.tags || []) if (tg !== decodedTag) coCount.set(tg, (coCount.get(tg) || 0) + 1);
+}
+const coTags = [...coCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+
+const catCount = new Map<string, number>();
+for (const t of filteredTools) catCount.set(t.category, (catCount.get(t.category) || 0) + 1);
+const topCats = [...catCount.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .map(([id, n]) => ({ cat: CATEGORIES.find((c) => c.id === id), n }))
+  .filter((x) => x.cat)
+  .slice(0, 4);
+
+const freeCount = filteredTools.filter((t) => ['免费', '免费试用', '开源'].includes(t.pricing)).length;
+
+const title = `「${decodedTag}」相关 AI 工具（${filteredTools.length} 款）`;
+const description = `标注「${decodedTag}」标签的 AI 工具共 ${filteredTools.length} 款，其中免费/试用/开源 ${freeCount} 款。含价格类型、支持平台与可用地区，可按分类进一步筛选。`;
+
+// 只有 1—2 款工具的标签页信息量太薄，对搜索不友好：保留可访问但不索引
+const thin = filteredTools.length < 3;
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '标签索引', path: '/tags' },
+    { name: decodedTag, path: `/tags/${tag}` },
+  ]),
+  itemListSchema(
+    `「${decodedTag}」标签工具`,
+    filteredTools.map((t) => ({ name: t.nameCN, path: `/tools/${t.slug}` }))
+  ),
+];
+---
+
+<BaseLayout title={title} description={description} noindex={thin} schemas={schemas}>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a><span class="mx-2">/</span>
+      <a href="/tags" class="hover:text-indigo-600">标签索引</a><span class="mx-2">/</span>
+      <span class="text-gray-600">{decodedTag}</span>
+    </nav>
+
+    <div class="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 mb-6">
+      <h1 class="text-2xl font-bold text-gray-900 mb-3">
+        标签：<span class="gradient-text">{decodedTag}</span>
+      </h1>
+      <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+        <span class="px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-100">共 <strong class="text-gray-800">{filteredTools.length}</strong> 款</span>
+        <span class="px-2.5 py-1 rounded-lg bg-green-50 border border-green-100 text-green-700">免费/试用/开源 <strong>{freeCount}</strong> 款</span>
+        {topCats.map((x) => (
+          <a href={`/categories/${x.cat!.id}`} class="px-2.5 py-1 rounded-lg bg-white border border-gray-100 text-indigo-600 hover:text-indigo-800">
+            {x.cat!.icon} {x.cat!.name} {x.n}
+          </a>
+        ))}
+      </div>
+
+      {coTags.length > 0 && (
+        <div class="mt-4">
+          <div class="text-xs text-gray-400 mb-2">常一起出现的标签</div>
+          <div class="flex flex-wrap gap-2">
+            {coTags.map(([tg, n]) => (
+              <a href={`/tags/${tagSlug(tg)}`} class="tag-pill">
+                {tg}<span class="text-gray-400 ml-1">{n}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    {filteredTools.length > 0 ? (
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {filteredTools.map((tool) => (
+          <ToolCard tool={tool} />
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-16 text-gray-400">
+        <div class="text-4xl mb-4">🏷️</div>
+        <p>该标签下暂无工具</p>
+        <a href="/tags" class="text-indigo-500 hover:text-indigo-700 mt-2 inline-block">返回标签索引 →</a>
+      </div>
+    )}
+
+    <div class="mt-8 flex flex-wrap gap-2 text-sm">
+      <a href="/free" class="tag-pill">🆓 免费工具</a>
+      <a href="/tools" class="tag-pill">📚 全部工具</a>
+      <a href="/compare" class="tag-pill">⚖️ 工具对比</a>
+      <a href="/tags" class="tag-pill">🏷️ 全部标签</a>
+    </div>
+  </div>
+
+</BaseLayout>

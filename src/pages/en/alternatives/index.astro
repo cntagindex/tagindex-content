@@ -1,0 +1,41 @@
+---
+import EnLayout from '../../../layouts/EnLayout.astro';
+import { TOOLS } from '../../../lib/tools';
+import { shouldHaveAlternatives } from '../../../lib/content';
+import { descEn, toolName, pricingEn, CATEGORIES_EN } from '../../../lib/en';
+import { breadcrumbSchema } from '../../../lib/site';
+
+const rows = TOOLS.filter((t) => shouldHaveAlternatives(TOOLS, t))
+  .map((t) => ({ t, cat: CATEGORIES_EN.find((c) => c.id === t.category) }))
+  .sort((x, y) => (y.t.added || '').localeCompare(x.t.added || ''));
+
+const groups = CATEGORIES_EN.map((cat) => ({ cat, list: rows.filter((r) => r.t.category === cat.id) })).filter((g) => g.list.length > 0);
+const schemas = [breadcrumbSchema([{ name: 'Home', path: '/en/' }, { name: 'Alternatives', path: '/en/alternatives/' }])];
+---
+
+<EnLayout title={`AI tool alternatives (${rows.length} tools)`} description={`Find alternatives to paid or overseas AI tools: ${rows.length} tools with 3+ comparable options, grouped by category, with pricing, region and platform differences.`} schemas={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/en/" class="hover:text-indigo-600">Home</a><span class="mx-2">/</span><span class="text-gray-600">Alternatives</span>
+    </nav>
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Alternatives <span class="text-base font-normal text-gray-400 ml-1">{rows.length} tools</span></h1>
+    <p class="text-gray-600 leading-relaxed mb-8">Paid or overseas tools that have at least three comparable options in our directory. Each page explains what the alternatives can replace and where they differ.</p>
+
+    {groups.map(({ cat, list }) => (
+      <section class="mb-8">
+        <h2 class="text-lg font-bold text-gray-900 mb-3">{cat.icon} {cat.enName} <span class="text-xs font-normal text-gray-400 ml-1">{list.length}</span></h2>
+        <div class="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-50">
+          {list.map(({ t }) => (
+            <a href={`/en/alternatives/${t.slug}/`} class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
+              <div class="flex-1 min-w-0">
+                <span class="text-sm font-medium text-gray-900">{toolName(t)}</span>
+                <p class="text-xs text-gray-500 truncate">{descEn(t)}</p>
+              </div>
+              <span class={`px-2 py-0.5 rounded-full text-xs border flex-shrink-0 ${pricingEn(t.pricing).cls}`}>{pricingEn(t.pricing).label}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</EnLayout>

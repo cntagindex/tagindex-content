@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { TOPICS, KIND_LABEL, SOURCE_LABEL, ALL_DATES, UPDATED_AT } from '../../../lib/daily';
+import { breadcrumbSchema } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return Object.keys(TOPICS).map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params as { slug: string };
+const t: any = TOPICS[slug];
+if (!t) throw new Error(`topic missing: ${slug}`);
+
+// 按天分组（倒序）
+const byDate: { date: string; items: any[] }[] = [];
+for (const it of t.items || []) {
+  const date = it.date || '未知';
+  let g = byDate.find((x) => x.date === date);
+  if (!g) {
+    g = { date, items: [] };
+    byDate.push(g);
+  }
+  g.items.push(it);
+}
+byDate.sort((a, b) => (a.date < b.date ? 1 : -1));
+
+const srcSummary = Object.entries(t.sources || {})
+  .map(([k, v]) => `${SOURCE_LABEL[k] || k} ${v}`)
+  .join(' · ');
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '每日热点', path: '/daily' },
+    { name: '人物 / 事件', path: '/daily/topics' },
+    { name: t.label, path: `/daily/topics/${slug}` },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${t.label} · 每日热点时间线`,
+    description: `TagIndex 每日热点中与「${t.label}」相关的全部条目，按日期倒序，共 ${t.count} 条。`,
+    url: `https://tagindex.cn/daily/topics/${slug}/`,
+    inLanguage: 'zh-CN',
+  },
+];
+---
+
+<BaseLayout
+  title={`${t.label} · 每日热点时间线（${t.count} 条）`}
+  description={`「${t.label}」在 TagIndex 每日热点中的跨天时间线：共 ${t.count} 条，来自 ${srcSummary}，覆盖 ${t.dates?.length || 0} 天。`}
+  updatedAt={UPDATED_AT}
+  schemas={schemas}
+>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-xs text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a> <span class="mx-1">/</span>
+      <a href="/daily/" class="hover:text-indigo-600">每日热点</a> <span class="mx-1">/</span>
+      <a href="/daily/topics/" class="hover:text-indigo-600">人物 / 事件</a> <span class="mx-1">/</span>
+      <span class="text-gray-600">{t.label}</span>
+    </nav>
+
+    <header class="mb-8">
+      <div class="text-xs font-semibold tracking-widest text-indigo-500 uppercase mb-1">{KIND_LABEL[t.kind] || t.kind}</div>
+      <h1 class="text-3xl font-extrabold text-gray-900">{t.label}</h1>
+      <p class="text-sm text-gray-500 mt-2">
+        共 <strong class="text-indigo-600">{t.count}</strong> 条 · 覆盖 {t.dates?.length || 0} 天
+        {t.dates?.[t.dates.length - 1] ? `（${t.dates[t.dates.length - 1]} ~ ${t.dates[0]}）` : ''} · {srcSummary}
+      </p>
+    </header>
+
+    {byDate.map((g) => (
+      <section class="mb-8">
+        <div class="flex items-center gap-2 mb-3">
+          <a href={`/daily/${g.date}/`} class="text-base font-bold text-gray-900 hover:text-indigo-600">{g.date}</a>
+          <span class="text-xs text-gray-400">{g.items.length} 条</span>
+        </div>
+        <div class="space-y-2">
+          {g.items.map((it) => (
+            <div class="flex items-start gap-3 bg-white rounded-xl border border-gray-100 p-3.5">
+              <span class={`flex-shrink-0 text-[11px] px-2 py-0.5 rounded-full ${
+                it.source === 'ai' ? 'bg-indigo-50 text-indigo-600'
+                : it.source === 'data' ? 'bg-cyan-50 text-cyan-700'
+                : it.source === 'hot' ? 'bg-rose-50 text-rose-600'
+                : 'bg-amber-50 text-amber-700'
+              }`}>{SOURCE_LABEL[it.source] || it.source}</span>
+              <div class="min-w-0">
+                {it.url ? (
+                  <a href={it.url} target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-gray-800 hover:text-indigo-600 leading-snug">{it.title}</a>
+                ) : (
+                  <span class="text-sm font-medium text-gray-800 leading-snug">{it.title}</span>
+                )}
+                {it.desc && <p class="text-xs text-gray-500 mt-1 leading-relaxed">{it.desc}</p>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <nav class="flex flex-wrap gap-2 text-sm border-t border-gray-100 pt-6">
+      <a href="/daily/topics/" class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600">← 全部主题</a>
+      <a href="/daily/" class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600">最新一天</a>
+      <a href="/daily/archive/" class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600">按时间归档</a>
+    </nav>
+  </div>
+</BaseLayout>

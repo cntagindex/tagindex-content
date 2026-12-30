@@ -1,0 +1,79 @@
+---
+import EnLayout from '../../layouts/EnLayout.astro';
+import ToolLogo from '../../components/ToolLogo.astro';
+import { TOOLS, isFreeish, byAddedDesc } from '../../lib/tools';
+import { CATEGORIES_EN, descEn, toolName, pricingEn, tagEn } from '../../lib/en';
+import { breadcrumbSchema, itemListSchema, faqSchema } from '../../lib/site';
+
+const freeTools = TOOLS.filter(isFreeish);
+const byCategory = CATEGORIES_EN.map((cat) => ({
+  cat,
+  tools: freeTools.filter((t) => t.category === cat.id).sort(byAddedDesc),
+})).filter((g) => g.tools.length > 0);
+const pureFree = freeTools.filter((t) => t.pricing === '免费').length;
+const trial = freeTools.filter((t) => t.pricing === '免费试用').length;
+const openSrc = freeTools.filter((t) => t.pricing === '开源').length;
+
+const faqs = [
+  { q: 'What does "free" mean here?', a: `We list three pricing types: Free (${pureFree} tools), Free trial (${trial} tools) and Open source (${openSrc} tools, self-hostable). Whether a tool also has paid tiers, and whether free quotas change, is up to each official site.` },
+  { q: 'Are free tools enough, or do I need to upgrade?', a: 'For light tasks such as everyday writing, translation, meeting notes or quick photo edits, free quotas are usually enough. Heavy usage, team collaboration, commercial licensing and data compliance usually need a paid plan. Try a real task on the free tier first.' },
+  { q: 'What is the difference between China-based and overseas free tools?', a: 'China-based tools are usually directly accessible and understand Chinese well, though some advanced features are paid. Overseas tools often have more generous free tiers, but access may need a compliant network environment and some services do not accept local payment methods.' },
+];
+
+const schemas = [
+  breadcrumbSchema([{ name: 'Home', path: '/en/' }, { name: 'Free AI tools', path: '/en/free/' }]),
+  itemListSchema('Free AI tools', freeTools.slice(0, 100).map((t) => ({ name: toolName(t), path: `/en/tools/${t.slug}/` }))),
+  faqSchema(faqs),
+];
+---
+
+<EnLayout title={`Free AI tools (${freeTools.length}) — free, free trial & open source`} description={`${freeTools.length} AI tools you can start without paying: ${pureFree} free, ${trial} with a free trial, ${openSrc} open source. Grouped by category with platforms and region.`} schemas={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/en/" class="hover:text-indigo-600">Home</a><span class="mx-2">/</span><span class="text-gray-600">Free AI tools</span>
+    </nav>
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">Free AI tools <span class="text-base font-normal text-gray-400 ml-1">{freeTools.length}</span></h1>
+    <p class="text-gray-600 leading-relaxed max-w-3xl mb-4">
+      {pureFree} completely free, {trial} with a free trial, and {openSrc} open source that you can self-host. Free quotas and paid tiers are set by each official site.
+    </p>
+    <div class="flex flex-wrap gap-2 text-xs mb-8">
+      <span class="inline-block px-2.5 py-1 rounded-full border border-green-200 bg-green-50 text-green-700">Free {pureFree}</span>
+      <span class="inline-block px-2.5 py-1 rounded-full border border-blue-200 bg-blue-50 text-blue-700">Free trial {trial}</span>
+      <span class="inline-block px-2.5 py-1 rounded-full border border-purple-200 bg-purple-50 text-purple-700">Open source {openSrc}</span>
+    </div>
+
+    {byCategory.map(({ cat, tools }) => (
+      <section class="mb-8">
+        <div class="flex items-baseline gap-3 mb-3">
+          <h2 class="text-lg font-bold text-gray-900">{cat.icon} {cat.enName}</h2>
+          <span class="text-xs text-gray-400">{tools.length} tools</span>
+          <a href={`/en/categories/${cat.id}/`} class="text-xs text-indigo-600 hover:text-indigo-800 ml-auto">Category page →</a>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-50">
+          {tools.map((t) => (
+            <a href={`/en/tools/${t.slug}/`} class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
+              <ToolLogo tool={t} size="sm" class="!w-7 !h-7 !text-lg" />
+              <div class="flex-1 min-w-0">
+                <span class="text-sm font-medium text-gray-900">{toolName(t)}</span>
+                <p class="text-xs text-gray-500 truncate">{descEn(t)}</p>
+              </div>
+              <span class={`hidden sm:inline-block px-2 py-0.5 rounded-full text-xs border flex-shrink-0 ${pricingEn(t.pricing).cls}`}>{pricingEn(t.pricing).label}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="bg-white rounded-2xl border border-gray-100 p-6 mt-8">
+      <h2 class="text-lg font-bold text-gray-900 mb-4">FAQ</h2>
+      <dl class="space-y-4">
+        {faqs.map((f) => (
+          <div>
+            <dt class="text-sm font-semibold text-gray-800 mb-1">{f.q}</dt>
+            <dd class="text-sm text-gray-600 leading-relaxed">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</EnLayout>

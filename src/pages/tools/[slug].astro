@@ -1,0 +1,281 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolLogo from '../../components/ToolLogo.astro';
+import { TOOLS } from '../../lib/tools';
+import {
+  categoryOf,
+  relatedTools,
+  toolFaq,
+  audienceText,
+  pricingSentence,
+  regionSentence,
+  buildPairs,
+  shouldHaveAlternatives,
+} from '../../lib/content';
+import { PRICING_META, REGION_LABEL, tagSlug, abs, breadcrumbSchema, faqSchema } from '../../lib/site';
+
+export function getStaticPaths() {
+  return TOOLS.map((t) => ({ params: { slug: t.slug } }));
+}
+
+const { slug } = Astro.params;
+const tool = TOOLS.find((t) => t.slug === slug);
+
+if (!tool) {
+  return Astro.redirect('/');
+}
+
+const category = categoryOf(tool.category);
+const related = relatedTools(TOOLS, tool, 3);
+const faqs = toolFaq(tool, related);
+const hasAlternatives = shouldHaveAlternatives(TOOLS, tool);
+
+// 只对真实存在的对比页建内链，避免 404
+const pairSlugs = new Set(buildPairs(TOOLS).map((p) => p.slug));
+function pairLink(x: (typeof TOOLS)[number], y: (typeof TOOLS)[number]): string | null {
+  const ab = `${x.slug}-vs-${y.slug}`;
+  const ba = `${y.slug}-vs-${x.slug}`;
+  if (pairSlugs.has(ab)) return `/compare/${ab}`;
+  if (pairSlugs.has(ba)) return `/compare/${ba}`;
+  return null;
+}
+
+// SEO：标题带「官网/价格/功能/免费吗」等意图词，覆盖长尾搜索
+const seoTitle = `${tool.nameCN}${category ? `（${category.name}）` : ''} - 官网、价格、功能介绍`;
+const seoDescription = `${tool.description} 价格类型：${tool.pricing}；支持平台：${(tool.platform || []).join('、')}；使用地区：${tool.region || '待补充'}。`;
+
+const toolSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: tool.nameCN,
+  alternateName: tool.name,
+  description: tool.description,
+  url: abs(`/tools/${tool.slug}`),
+  applicationCategory: category?.name || tool.category,
+  operatingSystem: (tool.platform || []).join(', '),
+  inLanguage: ['zh-CN', 'en'],
+  ...(tool.added ? { datePublished: tool.added, dateModified: tool.added } : {}),
+};
+
+const schemas = [
+  toolSchema,
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    ...(category ? [{ name: category.name, path: `/categories/${category.id}` }] : []),
+    { name: tool.nameCN, path: `/tools/${tool.slug}` },
+  ]),
+  faqSchema(faqs),
+];
+
+const pricing = PRICING_META[tool.pricing] || {
+  label: tool.pricing,
+  cls: 'bg-gray-50 text-gray-600 border-gray-200',
+};
+---
+
+<BaseLayout title={seoTitle} description={seoDescription} schemas={schemas}>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-6">
+      <a href="/" class="hover:text-indigo-600">首页</a>
+      <span class="mx-2">/</span>
+      {category && (
+        <>
+          <a href={`/categories/${tool.category}`} class="hover:text-indigo-600">{category.name}</a>
+          <span class="mx-2">/</span>
+        </>
+      )}
+      <span class="text-gray-600">{tool.nameCN}</span>
+    </nav>
+
+    <div class="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
+        <div class="flex items-center gap-4">
+          <ToolLogo tool={tool} size="lg" />
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">{tool.nameCN}</h1>
+            <p class="text-sm text-gray-400">{tool.name}</p>
+          </div>
+        </div>
+        <a
+          href={tool.url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition-colors text-sm self-start"
+        >
+          访问官网 →
+        </a>
+      </div>
+
+      <p class="text-gray-600 leading-relaxed mb-4">{tool.description}</p>
+      {tool.added && (
+        <div class="text-xs text-gray-400 mb-4">📅 收录时间：{tool.added} · 信息以官网为准</div>
+      )}
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">价格类型</div>
+          <div class={`inline-block px-2 py-0.5 rounded-full text-xs font-medium border ${pricing.cls}`}>{pricing.label}</div>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">使用地区</div>
+          <div class="text-sm font-medium text-gray-700">{REGION_LABEL[tool.region] || tool.region || '待补充'}</div>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">支持平台</div>
+          <div class="text-sm font-medium text-gray-700">{(tool.platform || []).join(' · ') || '待补充'}</div>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">模型</div>
+          <div class="text-sm font-medium text-gray-700">{tool.model || '—'}</div>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <div class="text-xs text-gray-400 mb-2">标签</div>
+        <div class="flex flex-wrap gap-2">
+          {tool.tags.map((tag) => (
+            <a href={`/tags/${tagSlug(tag)}`} class="tag-pill">{tag}</a>
+          ))}
+        </div>
+      </div>
+
+      {tool.features && tool.features.length > 0 && (
+        <div>
+          <div class="text-xs text-gray-400 mb-2">核心功能</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {tool.features.map((f) => (
+              <div class="flex items-center gap-2 text-sm text-gray-700">
+                <span class="text-green-500">✓</span>
+                {f}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    <!-- 正文说明：全部由站内字段推导，明确标注「以官网为准」 -->
+    <article class="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 mb-6 space-y-6">
+      <section>
+        <h2 class="text-lg font-bold text-gray-900 mb-2">{tool.nameCN}是什么？</h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          {tool.nameCN}{tool.name !== tool.nameCN ? `（${tool.name}）` : ''}是{category ? `一款${category.name}` : '一款 AI '}工具，{tool.description}
+          {tool.model ? ` 其模型标注为「${tool.model}」，` : ' '}
+          {audienceText(tool)}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-gray-900 mb-2">{tool.nameCN}要收费吗？</h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          {tool.nameCN}{pricingSentence(tool.pricing)}
+          {tool.pricing === '免费试用' ? ' 建议先用免费额度跑一遍自己的真实任务，确认效果与额度消耗再考虑付费。' : ''}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-gray-900 mb-2">{tool.nameCN}适合谁用？国内能用吗？</h2>
+        <ul class="space-y-2 text-sm text-gray-600 leading-relaxed">
+          <li>· 上手难度：站内标注为「{tool.skill_level || '待补充'}」{tool.skill_level === '零门槛' ? '，不需要技术背景，打开网页即可使用。' : '，建议先用官方示例熟悉流程。'}</li>
+          <li>· 使用地区：{regionSentence(tool.region)}</li>
+          <li>· 支持平台：{(tool.platform || []).join('、') || '待补充'}{tool.platform?.includes('API') ? '，其中提供 API，适合接入自有系统或工作流。' : '。'}</li>
+          <li>· 典型场景：{(tool.tags || []).slice(0, 4).join('、')}{tool.features?.length ? `；核心功能包括 ${tool.features.slice(0, 4).join('、')}。` : '。'}</li>
+        </ul>
+      </section>
+
+      {related.length > 0 && (
+        <section>
+          <h2 class="text-lg font-bold text-gray-900 mb-2">{tool.nameCN}的同类替代品</h2>
+          <p class="text-sm text-gray-600 leading-relaxed mb-3">
+            如果 {tool.nameCN} 的价格、地区或平台不合适，可以对比下面这几款同类工具。它们同属
+            {category ? `「${category.name}」` : '同一分类'}，功能有重叠但各有侧重。
+            {hasAlternatives && (
+              <>按「替代品」维度整理的完整清单见 <a href={`/alternatives/${tool.slug}`} class="text-indigo-600 hover:text-indigo-800">{tool.nameCN} 的替代品 →</a></>
+            )}
+          </p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-left text-gray-400 border-b border-gray-100 text-xs">
+                  <th class="pb-2 pr-3 font-medium">工具</th>
+                  <th class="pb-2 pr-3 font-medium">价格类型</th>
+                  <th class="pb-2 pr-3 font-medium">地区</th>
+                  <th class="pb-2 pr-3 font-medium">平台</th>
+                  <th class="pb-2 font-medium">上手难度</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-50">
+                {related.map((r) => (
+                  <tr>
+                    <td class="py-2 pr-3">
+                      <a href={`/tools/${r.slug}`} class="text-indigo-600 hover:text-indigo-800 font-medium inline-flex items-center gap-1.5 align-middle"><ToolLogo tool={r} size="xs" />{r.nameCN}</a>
+                    </td>
+                    <td class="py-2 pr-3 text-gray-600">{r.pricing}</td>
+                    <td class="py-2 pr-3 text-gray-600">{r.region || '待补充'}</td>
+                    <td class="py-2 pr-3 text-gray-600">{(r.platform || []).join(' / ')}</td>
+                    <td class="py-2 text-gray-600">{r.skill_level || '待补充'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-gray-400 mt-3">
+            想看更细的差别，可进入
+            {related
+              .map((r) => ({ r, link: pairLink(tool, r) }))
+              .filter((x) => x.link)
+              .slice(0, 2)
+              .map((x, i) => (
+                <>
+                  {i > 0 && '、'}
+                  <a href={x.link!} class="text-indigo-500">{tool.nameCN} vs {x.r.nameCN}</a>
+                </>
+              ))}
+            对比页（如已收录），或回到 <a href="/compare" class="text-indigo-500">工具对比</a> 目录。
+          </p>
+        </section>
+      )}
+
+      <section>
+        <h2 class="text-lg font-bold text-gray-900 mb-3">❓ 关于{tool.nameCN}的常见问题</h2>
+        <dl class="space-y-3">
+          {faqs.map((f) => (
+            <div>
+              <dt class="text-sm font-semibold text-gray-800 mb-1">{f.q}</dt>
+              <dd class="text-sm text-gray-600 leading-relaxed">{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </article>
+
+    {related.length > 0 && (
+      <section>
+        <h2 class="text-lg font-bold text-gray-900 mb-4">📂 同类工具推荐</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {related.map((t) => (
+            <a href={`/tools/${t.slug}`} class="tool-card bg-white rounded-xl border border-gray-100 p-4 hover:border-indigo-200 block">
+              <div class="flex items-center gap-3 mb-2">
+                <ToolLogo tool={t} size="md" />
+                <div>
+                  <div class="font-semibold text-sm text-gray-900">{t.nameCN}</div>
+                  <div class="text-xs text-gray-400">{t.name}</div>
+                </div>
+              </div>
+              <p class="text-xs text-gray-500 line-clamp-2">{t.description}</p>
+              <div class="text-xs text-gray-400 mt-2">{t.pricing} · {t.region || '地区待补充'}</div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <p class="text-xs text-gray-400 leading-relaxed mt-6">
+      🛈 本页信息免费公开，不含付费收录或返佣链接；价格、功能可能随产品更新变化，请以
+      <a href={tool.url} target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-500">官方网站</a> 为准。
+      发现信息有误？发邮件到 hi@tagindex.cn，我们会核验后更正。
+    </p>
+  </div>
+
+</BaseLayout>

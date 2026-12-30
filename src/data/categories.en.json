@@ -1,0 +1,38 @@
+{
+ "audio-voice": {
+  "description": "Speech synthesis, music generation, voiceover, and transcription tools",
+  "name": "AI Audio & Voice"
+ },
+ "chatbot-agent": {
+  "description": "Large language models, chatbots, and AI agent platforms",
+  "name": "AI Chat & Agents"
+ },
+ "code-dev": {
+  "description": "Code generation, completion, debugging, and deployment tools",
+  "name": "AI Coding"
+ },
+ "data-analysis": {
+  "description": "Data visualization, BI, predictive analytics, and reporting tools",
+  "name": "AI Data Analysis"
+ },
+ "education-learning": {
+  "description": "Learning assistants, quiz banks, knowledge management, and reading tools",
+  "name": "AI Education"
+ },
+ "image-design": {
+  "description": "Image generation, design, photo editing, and video creation tools",
+  "name": "AI Image & Design"
+ },
+ "marketing-seo": {
+  "description": "SEO, social media, ad placement, and analytics tools",
+  "name": "AI Marketing"
+ },
+ "office-productivity": {
+  "description": "Productivity tools for slides, spreadsheets, meeting notes, and email",
+  "name": "AI Office"
+ },
+ "text-writing": {
+  "description": "Text generation tools for copywriting, papers, novels, and translation",
+  "name": "AI Writing"
+ }
+}

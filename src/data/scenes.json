@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "updated": "2026-01-10",
+  "scenes": [
+    {
+      "id": "sample-role",
+      "type": "role",
+      "emoji": "🧑‍💻",
+      "label": "示例角色：独立开发者",
+      "tagline": "写代码、做页面、写文案，一个人把产品做出来",
+      "title": "示例场景：独立开发者常用的 AI 工具",
+      "description": "示例场景：独立开发者用 AI 写代码、做页面、写文案的工具清单（示例数据，非线上真实内容）。",
+      "h1": "独立开发者可以用的 AI 工具（示例）",
+      "lead": "这是一条示例场景，用来演示 scenes.json 的字段写法：picks 里放工具 slug 与推荐理由，steps 里写流程。",
+      "quick": [
+        {
+          "task": "写代码 / 补全",
+          "sub": "在编辑器里直接补全与解释",
+          "first": "sample-code",
+          "alt": [
+            "sample-slides"
+          ]
+        }
+      ],
+      "picks": [
+        {
+          "slug": "sample-code",
+          "fit": "写代码",
+          "why": "示例推荐理由：适合独立开发者日常写代码与改 bug。",
+          "note": "示例注意：生成代码需要自己复核。"
+        },
+        {
+          "slug": "sample-writer",
+          "fit": "写文案",
+          "why": "示例推荐理由：写落地页与更新日志文案。",
+          "note": "示例注意：长文仍需自己润色。"
+        },
+        {
+          "slug": "sample-image",
+          "fit": "做配图",
+          "why": "示例推荐理由：快速生成文章配图与图标草图。",
+          "note": "示例注意：商用前确认授权。"
+        }
+      ],
+      "steps": [
+        {
+          "k": "STEP 1",
+          "title": "写代码",
+          "desc": "先用代码助手补全与解释。",
+          "slugs": [
+            "sample-code"
+          ]
+        },
+        {
+          "k": "STEP 2",
+          "title": "写文案",
+          "desc": "再用写作助手起草更新日志。",
+          "slugs": [
+            "sample-writer"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "示例问题：这些工具免费吗？",
+          "a": "示例回答：sample-writer 免费、sample-code 有免费试用、sample-image 免费。"
+        }
+      ],
+      "related": [
+        "sample-task"
+      ],
+      "match": {
+        "tags": [
+          "编程",
+          "写作"
+        ],
+        "keywords": [
+          "独立开发者",
+          "开发者"
+        ],
+        "categories": [
+          "code-dev",
+          "text-writing"
+        ]
+      },
+      "reviewed_at": "2026-01-10"
+    },
+    {
+      "id": "sample-task",
+      "type": "task",
+      "emoji": "📊",
+      "label": "示例任务：做一份 PPT",
+      "tagline": "从主题到大纲再到成稿，快速做一套演示文稿",
+      "title": "示例场景：做一份 PPT 用哪些 AI 工具",
+      "description": "示例场景：做 PPT 的工具清单（示例数据，非线上真实内容）。",
+      "h1": "做一份 PPT 可以用的 AI 工具（示例）",
+      "lead": "这是一条示例任务场景，字段结构与线上 scenes.json 相同。",
+      "quick": [
+        {
+          "task": "生成整套 PPT",
+          "sub": "输入主题 → 生成大纲与页面",
+          "first": "sample-slides",
+          "alt": [
+            "sample-writer"
+          ]
+        }
+      ],
+      "picks": [
+        {
+          "slug": "sample-slides",
+          "fit": "快速生成",
+          "why": "示例推荐理由：输入主题就能出整套演示稿。",
+          "note": "示例注意：模板感较重。"
+        },
+        {
+          "slug": "sample-writer",
+          "fit": "写讲稿",
+          "why": "示例推荐理由：补齐每一页的口播稿。",
+          "note": "示例注意：核对事实。"
+        },
+        {
+          "slug": "sample-image",
+          "fit": "配图",
+          "why": "示例推荐理由：给页面生成配图。",
+          "note": "示例注意：导出前检查清晰度。"
+        }
+      ],
+      "steps": [
+        {
+          "k": "STEP 1",
+          "title": "写大纲",
+          "desc": "先写清每页要讲什么。",
+          "slugs": [
+            "sample-writer"
+          ]
+        },
+        {
+          "k": "STEP 2",
+          "title": "生成页面",
+          "desc": "再让 PPT 助手生成并调整版式。",
+          "slugs": [
+            "sample-slides"
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "示例问题：能直接导出 PPTX 吗？",
+          "a": "示例回答：sample-slides 支持导出 PPTX，导出后建议再检查版式。"
+        }
+      ],
+      "related": [
+        "sample-role"
+      ],
+      "match": {
+        "tags": [
+          "PPT",
+          "演示"
+        ],
+        "keywords": [
+          "做PPT",
+          "演示文稿"
+        ],
+        "categories": [
+          "office-productivity"
+        ]
+      },
+      "reviewed_at": "2026-01-10"
+    }
+  ]
+}

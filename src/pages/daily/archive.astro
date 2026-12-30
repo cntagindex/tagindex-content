@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ALL_DATES, DAY_META, TOPICS, weekdayCN } from '../../lib/daily';
+import { breadcrumbSchema } from '../../lib/site';
+
+const months: { key: string; label: string; rows: typeof DAY_META }[] = [];
+for (const d of DAY_META) {
+  const key = d.date.slice(0, 7);
+  let m = months.find((x) => x.key === key);
+  if (!m) {
+    const [y, mo] = key.split('-');
+    m = { key, label: `${y} 年 ${Number(mo)} 月`, rows: [] };
+    months.push(m);
+  }
+  m.rows.push(d);
+}
+
+const topTopics = Object.values(TOPICS)
+  .sort((a: any, b: any) => (b.count || 0) - (a.count || 0))
+  .slice(0, 14);
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '每日热点', path: '/daily' },
+    { name: '历史归档', path: '/daily/archive' },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '每日热点 · 历史归档',
+    description: 'TagIndex 每日热点按时间归档，涵盖 AI 看点、数据热点、全网热榜与每日电影资讯。',
+    url: 'https://tagindex.cn/daily/archive/',
+    inLanguage: 'zh-CN',
+  },
+];
+---
+
+<BaseLayout
+  title={`每日热点 · 历史归档（${ALL_DATES.length} 天）`}
+  description={`TagIndex 每日热点历史归档：共 ${ALL_DATES.length} 天，覆盖 AI 看点、数据热点、全网热榜与每日电影资讯，按月份倒序排列。`}
+  schemas={schemas}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-xs text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a> <span class="mx-1">/</span>
+      <a href="/daily/" class="hover:text-indigo-600">每日热点</a> <span class="mx-1">/</span>
+      <span class="text-gray-600">历史归档</span>
+    </nav>
+
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-2">🗓️ 每日热点 · 历史归档</h1>
+    <p class="text-sm text-gray-500 mb-8">
+      已保存 <strong class="text-indigo-600">{ALL_DATES.length}</strong> 天内容。每个日期页包含当天四份日报的完整聚合；内容会持续累积，便于按时间回看。
+    </p>
+
+    {topTopics.length > 0 && (
+      <section class="mb-10">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-gray-800">跨天高频主题</h2>
+          <a href="/daily/topics/" class="text-xs text-indigo-600 hover:underline">全部人物 / 事件 →</a>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {topTopics.map((t: any) => (
+            <a href={`/daily/topics/${t.slug}/`} class="px-3 py-1.5 rounded-full bg-white border border-gray-200 text-sm text-gray-600 hover:border-indigo-300 hover:text-indigo-600">
+              {t.label} <span class="text-xs text-gray-400">{t.count}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {ALL_DATES.length === 0 && (
+      <p class="text-sm text-gray-400 bg-gray-50 rounded-xl p-6">暂无归档。</p>
+    )}
+
+    {months.map((m) => (
+      <section class="mb-10">
+        <h2 class="text-lg font-bold text-gray-800 mb-3">{m.label}</h2>
+        <div class="space-y-3">
+          {m.rows.map((d) => (
+            <a href={`/daily/${d.date}/`} class="block bg-white rounded-xl border border-gray-100 p-4 hover:border-indigo-200 transition-colors">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="text-base font-bold text-gray-900">{d.date}</span>
+                <span class="text-xs text-gray-400">{weekdayCN(d.date)}</span>
+                {['ai', 'data', 'hot', 'movie'].map((k) => (
+                  <span class={`text-[11px] px-1.5 py-0.5 rounded ${d.has.includes(k) ? 'bg-indigo-50 text-indigo-600' : 'bg-gray-50 text-gray-300'}`}>
+                    {{ ai: 'AI', data: '数据', hot: '热点', movie: '电影' }[k]} {d.has.includes(k) ? (d.counts?.[k] ?? 0) : '—'}
+                  </span>
+                ))}
+                <span class="ml-auto text-xs text-indigo-500">查看 →</span>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-sm text-gray-500">
+                {d.ai_headline && <div class="truncate">🤖 {d.ai_headline}</div>}
+                {d.data_mainline && <div class="truncate">📊 {d.data_mainline}</div>}
+                {d.hot_top && <div class="truncate">🔥 {d.hot_top}</div>}
+                {d.movie_top && <div class="truncate">🎬 {d.movie_top}</div>}
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

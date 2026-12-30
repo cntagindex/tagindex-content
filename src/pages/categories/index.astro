@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import categories from '../../data/categories.json';
+import tools from '../../data/tools.json';
+
+const catCounts = new Map<string, number>();
+for (const t of tools) {
+  catCounts.set(t.category, (catCounts.get(t.category) || 0) + 1);
+}
+---
+
+<BaseLayout title="全部分类" description="浏览 TagIndex 的所有 AI 工具分类">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">📂 全部分类</h1>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {categories.map(cat => {
+        const count = catCounts.get(cat.id) || 0;
+        return (
+          <a
+            href={`/categories/${cat.id}`}
+            class="bg-white rounded-xl border border-gray-100 p-6 hover:border-indigo-300 hover:shadow-md transition-all group"
+          >
+            <div class="flex items-center gap-4 mb-3">
+              <span class="text-4xl">{cat.icon}</span>
+              <div>
+                <h2 class="text-lg font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">{cat.name}</h2>
+                <p class="text-sm text-gray-400">{count} 个工具</p>
+              </div>
+            </div>
+            <p class="text-sm text-gray-500 leading-relaxed">{cat.description}</p>
+            <div class="flex flex-wrap gap-1.5 mt-4">
+              {cat.tags.slice(0, 5).map(tag => (
+                <span class="inline-block px-2 py-0.5 rounded-full text-xs text-indigo-600 bg-indigo-50 border border-indigo-100">{tag}</span>
+              ))}
+              {cat.tags.length > 5 && (
+                <span class="text-xs text-gray-400">+{cat.tags.length - 5}</span>
+              )}
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+
+</BaseLayout>

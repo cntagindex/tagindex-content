@@ -1,0 +1,232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #f8fafc;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f1f5f9;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-muted: #94a3b8;
+    --border: #f1f5f9;
+    --border-card: #e2e8f0;
+    --shadow: rgba(0,0,0,0.06);
+  }
+
+  html.dark {
+    /* 暗色主题：与首页同族的松墨绿中性色，不再用偏蓝的 slate 灰 */
+    --bg: #101312;
+    --bg-card: #171B18;
+    --bg-card-hover: #1E2420;
+    --text: #ECEFEA;
+    --text-secondary: #A6AFA9;
+    --text-muted: #7C857F;
+    --border: #1E2420;
+    --border-card: #2B332D;
+    --shadow: rgba(0, 0, 0, 0.45);
+    --dk-bg: #101312;
+    --dk-card: #171B18;
+    --dk-card-2: #1C221E;
+    --dk-line: #232A25;
+    --dk-line-2: #2B332D;
+    --dk-ink: #ECEFEA;
+    --dk-ink-2: #C4CCC6;
+    --dk-ink-3: #A2ABA5;
+    --dk-muted: #8B948E;
+    --dk-faint: #727B75;
+    --dk-accent: #A5B4FC;
+    --dk-accent-2: #C7D2FE;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+      'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial,
+      sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    transition: background 0.3s, color 0.3s;
+  }
+}
+
+@layer components {
+  .gradient-text {
+    background: linear-gradient(135deg, #6366f1, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .tool-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s;
+    background: var(--bg-card);
+    border-color: var(--border-card);
+  }
+  .tool-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(99, 102, 241, 0.12);
+  }
+
+  .tag-pill {
+    @apply inline-block px-3 py-1 rounded-full text-sm font-medium
+           bg-indigo-50 text-indigo-700 hover:bg-indigo-100
+           transition-colors cursor-pointer border border-indigo-200;
+  }
+  .tag-pill.active {
+    @apply bg-indigo-600 text-white border-indigo-600;
+  }
+
+  .cat-card { transition: all 0.3s ease; }
+  .cat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+  @keyframes blob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25% { transform: translate(20px, -30px) scale(1.1); }
+    50% { transform: translate(-20px, 20px) scale(0.9); }
+    75% { transform: translate(-30px, -10px) scale(1.05); }
+  }
+  .animate-blob { animation: blob 20s infinite; }
+  .animation-delay-2000 { animation-delay: 2s; }
+  .animation-delay-4000 { animation-delay: 4s; }
+}
+
+/* Dark mode overrides — outside @layer to avoid circular dependency */
+html.dark .tool-card:hover { box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); border-color: #37423B; }
+html.dark ::-webkit-scrollbar-thumb { background: #2C3530; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #3B463F; }
+html.dark ::selection { background: #5965F0; color: #fff; }
+
+/* 背景层次：白→卡片色（#171B18），浅灰→页面底色（#131715），悬停/分隔再亮一档 */
+html.dark .bg-white { background-color: #171B18; }
+html.dark .bg-gray-50 { background-color: #131715; }
+html.dark .bg-gray-100 { background-color: #1C221E; }
+html.dark .bg-gray-200 { background-color: #252D28; }
+html.dark .bg-gray-700 { background-color: #252D28; }
+html.dark .bg-gray-800 { background-color: #1C221E; }
+html.dark .bg-gray-900 { background-color: #141816; }
+html.dark .bg-white\/90, html.dark .bg-white\/80 { background-color: rgba(19, 23, 21, 0.88); }
+
+/* 文字层级：不做高对比纯白，正文 #ECEFEA → 次要 #C4CCC6 → 说明 #8B948E → 弱化 #727B75 */
+html.dark .text-white { color: #ECEFEA; }
+html.dark .text-gray-900 { color: #ECEFEA; }
+html.dark .text-gray-800 { color: #DAE0DB; }
+html.dark .text-gray-700 { color: #C4CCC6; }
+html.dark .text-gray-600 { color: #A2ABA5; }
+html.dark .text-gray-500 { color: #8B948E; }
+html.dark .text-gray-400 { color: #727B75; }
+html.dark .text-gray-300 { color: #5E6761; }
+html.dark .text-gray-200 { color: #4A534D; }
+
+/* 描边与分隔线：细、暖，不抢内容 */
+html.dark .border-gray-100 { border-color: #232A25; }
+html.dark .border-gray-200 { border-color: #2B332D; }
+html.dark .border-gray-300 { border-color: #39433C; }
+html.dark .border-gray-700 { border-color: #2B332D; }
+html.dark .border-gray-800 { border-color: #232A25; }
+html.dark .divide-gray-50 > :not([hidden]) ~ :not([hidden]) { border-color: #1F2621; }
+html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) { border-color: #232A25; }
+
+/* 主色：靛蓝在暗底上提亮，避免发灰发脏 */
+html.dark .bg-indigo-50 { background-color: rgba(129, 140, 248, 0.14); }
+html.dark .bg-indigo-100 { background-color: rgba(129, 140, 248, 0.22); }
+html.dark .bg-indigo-600 { background-color: #5965F0; }
+html.dark .text-indigo-500 { color: #98A2FB; }
+html.dark .text-indigo-600 { color: #A5B4FC; }
+html.dark .text-indigo-700 { color: #BCC7FE; }
+html.dark .text-indigo-800 { color: #CFD8FF; }
+html.dark .border-indigo-100 { border-color: rgba(129, 140, 248, 0.24); }
+html.dark .border-indigo-200 { border-color: rgba(129, 140, 248, 0.34); }
+html.dark .border-indigo-300 { border-color: rgba(129, 140, 248, 0.45); }
+html.dark .hover\:bg-indigo-700:hover { background-color: #4C58E0; }
+html.dark .hover\:bg-indigo-50:hover { background-color: rgba(129, 140, 248, 0.16); }
+html.dark .hover\:bg-indigo-100:hover { background-color: rgba(129, 140, 248, 0.24); }
+html.dark .hover\:bg-gray-50:hover { background-color: #1C221E; }
+html.dark .hover\:bg-gray-100:hover { background-color: #222924; }
+html.dark .hover\:text-indigo-600:hover { color: #B4C0FF; }
+html.dark .hover\:text-indigo-700:hover { color: #C7D2FE; }
+html.dark .hover\:text-indigo-800:hover { color: #D3DBFF; }
+html.dark .hover\:border-indigo-200:hover,
+html.dark .hover\:border-indigo-300:hover { border-color: rgba(129, 140, 248, 0.42); }
+
+/* 语义色徽标（价格/地区/状态胶囊）：暗底用低饱和底色 + 提亮文字，不再用刺眼的浅色块 */
+html.dark [class~="bg-green-50"], html.dark [class~="bg-emerald-50"] { background-color: rgba(52, 211, 153, 0.12); }
+html.dark [class~="text-green-700"], html.dark [class~="text-green-800"], html.dark [class~="text-emerald-700"] { color: #6EE7B7; }
+html.dark [class~="border-green-100"], html.dark [class~="border-green-200"], html.dark [class~="border-emerald-200"] { border-color: rgba(52, 211, 153, 0.28); }
+html.dark [class~="bg-blue-50"] { background-color: rgba(96, 165, 250, 0.12); }
+html.dark [class~="text-blue-600"], html.dark [class~="text-blue-700"] { color: #93C5FD; }
+html.dark [class~="border-blue-200"] { border-color: rgba(96, 165, 250, 0.28); }
+html.dark [class~="bg-cyan-50"] { background-color: rgba(34, 211, 238, 0.12); }
+html.dark [class~="text-cyan-600"], html.dark [class~="text-cyan-700"] { color: #67E8F9; }
+html.dark [class~="border-cyan-100"], html.dark [class~="border-cyan-200"], html.dark [class~="border-cyan-300"] { border-color: rgba(34, 211, 238, 0.28); }
+html.dark [class~="bg-purple-50"] { background-color: rgba(167, 139, 250, 0.12); }
+html.dark [class~="text-purple-600"], html.dark [class~="text-purple-700"] { color: #C4B5FD; }
+html.dark [class~="border-purple-200"] { border-color: rgba(167, 139, 250, 0.28); }
+html.dark [class~="bg-orange-50"] { background-color: rgba(251, 146, 60, 0.14); }
+html.dark [class~="text-orange-700"] { color: #FDBA74; }
+html.dark [class~="border-orange-200"] { border-color: rgba(251, 146, 60, 0.3); }
+html.dark [class~="bg-amber-50"] { background-color: rgba(251, 191, 36, 0.14); }
+html.dark [class~="text-amber-600"], html.dark [class~="text-amber-700"] { color: #FCD34D; }
+html.dark [class~="border-amber-100"], html.dark [class~="border-amber-200"], html.dark [class~="border-amber-300"] { border-color: rgba(251, 191, 36, 0.3); }
+html.dark [class~="bg-red-50"] { background-color: rgba(248, 113, 113, 0.14); }
+html.dark [class~="text-red-600"], html.dark [class~="text-red-700"] { color: #FCA5A5; }
+html.dark [class~="border-red-200"] { border-color: rgba(248, 113, 113, 0.3); }
+html.dark [class~="bg-rose-50"] { background-color: rgba(251, 113, 133, 0.14); }
+html.dark [class~="text-rose-600"], html.dark [class~="text-rose-700"] { color: #FDA4AF; }
+html.dark [class~="border-rose-100"], html.dark [class~="border-rose-300"] { border-color: rgba(251, 113, 133, 0.3); }
+
+/* 顶部渐变横幅：从偏蓝的蓝紫换成墨绿底里透一点靛蓝 */
+html.dark .from-indigo-50 { --tw-gradient-from: #1A1C31 var(--tw-gradient-from-position); }
+html.dark .via-white { --tw-gradient-stops: var(--tw-gradient-from), #131715 var(--tw-gradient-to); }
+html.dark .to-cyan-50 { --tw-gradient-to: #10201F var(--tw-gradient-to-position); }
+
+/* 模板里写死的 dark: 类（Tailwind 编译后的字面色）统一到新调色板 */
+html.dark .dark\:bg-gray-900 { background-color: #171B18; }
+html.dark .dark\:bg-gray-800 { background-color: #1C221E; }
+html.dark .dark\:bg-gray-700 { background-color: #252D28; }
+html.dark .dark\:text-gray-300 { color: #A2ABA5; }
+html.dark .dark\:text-gray-400 { color: #8B948E; }
+html.dark .dark\:border-gray-600 { border-color: #39433C; }
+html.dark .dark\:border-gray-700 { border-color: #2B332D; }
+html.dark .dark\:border-gray-800 { border-color: #232A25; }
+html.dark .dark\:hover\:bg-gray-700:hover { background-color: #222924; }
+html.dark .dark\:hover\:bg-gray-800:hover { background-color: #1B211D; }
+html.dark .dark\:hover\:text-indigo-400:hover { color: #A5B4FC; }
+
+/* 表单控件与组件类 */
+html.dark input, html.dark select, html.dark textarea { background-color: #1B211D; color: #ECEFEA; border-color: #2E362F; }
+html.dark input::placeholder, html.dark textarea::placeholder { color: #6F7872; }
+/* 页面底色：亮色纯白；暗色比卡片再深一档，让卡片（bg-white）浮起来 */
+.page-bg { background-color: #fff; }
+html.dark .page-bg { background-color: #131715; }
+html.dark .tag-pill { background-color: rgba(129, 140, 248, 0.14); color: #C7D2FE; border-color: rgba(129, 140, 248, 0.28); }
+html.dark .tag-pill:hover { background-color: rgba(129, 140, 248, 0.22); }
+html.dark .tag-pill.active { background-color: #5965F0; color: #fff; border-color: #5965F0; }
+
+/* 表单可点选项胶囊（提交页：提交类型 / 支持平台 / 身份）—— 亮色白底，暗色比卡片亮一档，选中态靛蓝底+亮字 */
+.opt-pill{display:inline-flex;align-items:center;gap:.375rem;border:1px solid #E2E2DC;border-radius:.75rem;padding:.4rem .75rem;font-size:.875rem;line-height:1.25rem;color:#4B504C;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.opt-pill:hover{border-color:#a5b4fc}
+.opt-pill input{accent-color:#6366f1;margin:0}
+.opt-pill:has(input:checked){border-color:#6366f1;background:#EEF0FF;color:#3730A3;font-weight:500}
+html.dark .opt-pill{background:#1C221E;border-color:#343E37;color:#C9D1CB}
+html.dark .opt-pill:hover{border-color:#6F7BF2;background:#212925}
+html.dark .opt-pill input{accent-color:#8E9BFF}
+html.dark .opt-pill:has(input:checked){background:rgba(99,102,241,.26);border-color:#7C86F5;color:#EDEFFF;font-weight:500;box-shadow:inset 0 0 0 1px rgba(124,134,245,.35)}
+
+/* 语言切换（中文 / EN） */
+.langseg{display:inline-flex;align-items:center;border:1px solid #E5E5E0;border-radius:999px;overflow:hidden;background:#fff}
+.langseg a{font-size:12px;line-height:1;padding:5px 10px;color:#94a3b8;text-decoration:none;transition:color .15s,background .15s}
+.langseg a.on{background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff}
+.langseg a:hover:not(.on){color:#475569}
+html.dark .langseg{background:#1e293b;border-color:#334155}
+html.dark .langseg a{color:#94a3b8}
+html.dark .langseg a:hover:not(.on){color:#e2e8f0}

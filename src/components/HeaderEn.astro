@@ -1,0 +1,109 @@
+---
+// 英文顶栏：与中文 Header 同结构（字标+徽标在左，导航在右：Home / AI Tools▾ / Use cases / Daily▾ / Submit / About / 中文|EN / 明暗）
+const path = Astro.url.pathname;
+// 切回中文时停留在对应中文页面（/en/tools/x/ → /tools/x/），/en/ 首页 → /
+const zhHref = path === '/en/' || path === '/en' ? '/' : path.startsWith('/en/') ? path.replace(/^\/en/, '') : '/';
+const keepQuery = path.startsWith('/en/search');
+const inTools = ['/en/tools', '/en/categories', '/en/free', '/en/compare', '/en/alternatives', '/en/tags'].some((p) => path.startsWith(p));
+const inDaily = path.startsWith('/en/daily') || path.startsWith('/daily');
+const link = (active: boolean) =>
+  `text-sm font-medium transition-colors ${active ? 'text-indigo-600' : 'text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400'}`;
+---
+
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 dark:bg-gray-900/90 dark:border-gray-800">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <a href="/en/" class="flex items-center gap-2.5 group">
+      <span class="text-xl font-bold gradient-text">TagIndex</span>
+      <span class="hidden sm:inline-block text-[11px] text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-700 rounded-full px-2 py-0.5 whitespace-nowrap">AI tool finder</span>
+    </a>
+
+    <div class="hidden md:flex items-center gap-5">
+      <a href="/en/" class={link(path === '/en/' || path === '/en')}>Home</a>
+
+      <div class="relative group">
+        <a href="/en/tools/" class={`flex items-center gap-1 ${link(inTools)}`} aria-haspopup="true">
+          AI Tools
+          <svg class="w-3.5 h-3.5 opacity-60 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </a>
+        <div class="absolute left-0 top-full pt-3 opacity-0 invisible translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 transition-all duration-150 z-50">
+          <div class="w-44 rounded-xl border border-gray-100 bg-white shadow-lg py-1.5 dark:bg-gray-800 dark:border-gray-700">
+            <a href="/en/tools/" class="block px-4 py-2 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700">All tools</a>
+            <a href="/en/categories/" class="block px-4 py-2 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700">Categories</a>
+            <a href="/en/free/" class="block px-4 py-2 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700">Free tools</a>
+            <a href="/en/compare/" class="block px-4 py-2 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700">Compare</a>
+            <a href="/en/alternatives/" class="block px-4 py-2 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700">Alternatives</a>
+            <a href="/en/tags/" class="block px-4 py-2 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700">Tags</a>
+          </div>
+        </div>
+      </div>
+
+      <a href="/en/scenes/" class={link(path.startsWith('/en/scenes'))}>Use cases</a>
+
+      <div class="relative group">
+        <a href="/daily/" class={`flex items-center gap-1 ${link(inDaily)}`} aria-haspopup="true">
+          Daily
+          <svg class="w-3.5 h-3.5 opacity-60 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </a>
+        <div class="absolute left-0 top-full pt-3 opacity-0 invisible translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 transition-all duration-150 z-50">
+          <div class="w-48 rounded-xl border border-gray-100 bg-white shadow-lg py-1.5 dark:bg-gray-800 dark:border-gray-700">
+            <a href="/daily/" class="block px-4 py-2 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700">Today <span class="text-xs text-gray-400">· 中文</span></a>
+            <a href="/daily/archive/" class="block px-4 py-2 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700">Archive <span class="text-xs text-gray-400">· 中文</span></a>
+            <a href="/daily/topics/" class="block px-4 py-2 text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700">Topics <span class="text-xs text-gray-400">· 中文</span></a>
+          </div>
+        </div>
+      </div>
+
+      <a href="/en/submit/" class={link(path.startsWith('/en/submit'))}>Submit</a>
+      <a href="/en/about/" class={link(path.startsWith('/en/about'))}>About</a>
+
+      <span class="langseg" aria-label="Language">
+        <a href={zhHref} data-lang="zh" data-keep-query={keepQuery ? '1' : undefined}>中文</a>
+        <a href="/en/" data-lang="en" class="on">EN</a>
+      </span>
+
+      <button id="en-dark-toggle" class="dark-toggle" aria-label="Toggle dark mode">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2 md:hidden">
+      <span class="langseg" aria-label="Language">
+        <a href={zhHref} data-lang="zh" data-keep-query={keepQuery ? '1' : undefined}>中文</a>
+        <a href="/en/" data-lang="en" class="on">EN</a>
+      </span>
+      <button id="en-dark-toggle-m" class="dark-toggle" aria-label="Toggle dark mode">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div class="md:hidden border-t border-gray-100 dark:border-gray-800 overflow-x-auto">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex gap-4 whitespace-nowrap text-[13px]">
+      <a href="/en/" class={`font-medium ${path === '/en/' ? 'text-indigo-600' : 'text-gray-600 dark:text-gray-300'}`}>Home</a>
+      <a href="/en/tools/" class={`font-medium ${inTools ? 'text-indigo-600' : 'text-gray-600 dark:text-gray-300'}`}>AI Tools</a>
+      <a href="/en/scenes/" class={`font-medium ${path.startsWith('/en/scenes') ? 'text-indigo-600' : 'text-gray-600 dark:text-gray-300'}`}>Use cases</a>
+      <a href="/daily/" class={`font-medium ${inDaily ? 'text-indigo-600' : 'text-gray-600 dark:text-gray-300'}`}>Daily</a>
+      <a href="/en/submit/" class={`font-medium ${path.startsWith('/en/submit') ? 'text-indigo-600' : 'text-gray-600 dark:text-gray-300'}`}>Submit</a>
+      <a href="/en/about/" class={`font-medium ${path.startsWith('/en/about') ? 'text-indigo-600' : 'text-gray-600 dark:text-gray-300'}`}>About</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Light/dark toggle (same rules as the rest of the site: html.dark + localStorage.theme)
+  document.querySelectorAll('#en-dark-toggle, #en-dark-toggle-m').forEach((b) => {
+    b.addEventListener('click', () => {
+      const dark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', dark);
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+    });
+  });
+  document.querySelectorAll('.langseg a[data-lang]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const el = a as HTMLElement;
+      try { localStorage.setItem('ti-lang', el.dataset.lang || ''); } catch (e) {}
+      if (el.dataset.keepQuery && location.search) {
+        try { el.href = el.getAttribute('href')!.split('?')[0] + location.search; } catch (e) {}
+      }
+    });
+  });
+</script>

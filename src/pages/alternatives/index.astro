@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { TOOLS, byAddedDesc } from '../../lib/tools';
+import { CATEGORIES, alternativesFor, shouldHaveAlternatives } from '../../lib/content';
+import { breadcrumbSchema, itemListSchema } from '../../lib/site';
+
+const pages = TOOLS.filter((t) => shouldHaveAlternatives(TOOLS, t));
+const groups = CATEGORIES.map((cat) => ({
+  cat,
+  items: pages
+    .filter((t) => t.category === cat.id)
+    .sort(byAddedDesc)
+    .map((t) => ({ tool: t, count: alternativesFor(TOOLS, t, 6).length })),
+})).filter((g) => g.items.length > 0);
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '替代品', path: '/alternatives' },
+  ]),
+  itemListSchema(
+    'AI 工具替代品',
+    pages.slice(0, 80).map((t) => ({ name: `${t.nameCN} 的替代品`, path: `/alternatives/${t.slug}` }))
+  ),
+];
+---
+
+<BaseLayout
+  title={`AI 工具替代品大全：${pages.length} 款工具的平替与同类对比`}
+  description={`按工具查替代品：${pages.length} 款 AI 工具各自列出 3—6 个同类替代，标注价格、地区与平台，优先给出免费的平替选项。`}
+  schemas={schemas}
+>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a><span class="mx-2">/</span><span class="text-gray-600">替代品</span>
+    </nav>
+
+    <header class="mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">AI 工具替代品大全 <span class="text-base font-normal text-gray-400 ml-1">{pages.length} 款</span></h1>
+      <div class="flex flex-wrap gap-2 text-sm">
+        <a href="/compare" class="tag-pill">⚖️ 两两对比</a>
+        <a href="/free" class="tag-pill">🆓 免费工具</a>
+        <a href="/tools" class="tag-pill">📚 全部工具</a>
+      </div>
+    </header>
+
+    {groups.map(({ cat, items }) => (
+      <section class="mb-8">
+        <h2 class="text-lg font-bold text-gray-900 mb-3">{cat.icon} {cat.name}<span class="text-xs text-gray-400 font-normal ml-2">{items.length} 款</span></h2>
+        <div class="grid gap-2 sm:grid-cols-2">
+          {items.map(({ tool, count }) => (
+            <a href={`/alternatives/${tool.slug}`} class="bg-white rounded-xl border border-gray-100 px-4 py-3 hover:border-indigo-200 transition-colors">
+              <div class="text-sm font-medium text-gray-900">{tool.nameCN} 的替代品</div>
+              <div class="text-xs text-gray-400 mt-1">{tool.pricing} · {tool.region || '地区待补充'} · {count} 个候选</div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <p class="text-xs text-gray-400 leading-relaxed">
+      替代关系由站内分类与标签匹配生成，不代表功能完全等价；价格与能力以各工具官网为准。
+    </p>
+  </div>
+
+</BaseLayout>

@@ -1,0 +1,137 @@
+---
+import EnLayout from '../../../layouts/EnLayout.astro';
+import ToolLogo from '../../../components/ToolLogo.astro';
+import { TOOLS } from '../../../lib/tools';
+import { buildPairs } from '../../../lib/content';
+import {
+  CATEGORIES_EN, descEn, toolName, pricingEn, pricingSentenceEn, regionEn, regionSentenceEn, platformsEn,
+  skillsEn, skillEn, modelEn, tagEn, compareAdviceEn,
+} from '../../../lib/en';
+import { breadcrumbSchema, faqSchema } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return buildPairs(TOOLS).map((p) => ({
+    params: { pair: p.slug },
+    props: { a: p.a, b: p.b, catId: p.category!.id, catEn: p.category ? p.category.id : '' },
+  }));
+}
+
+const { a, b, catId } = Astro.props as {
+  a: (typeof TOOLS)[number];
+  b: (typeof TOOLS)[number];
+  catId: string;
+  catEn: string;
+};
+const an = toolName(a);
+const bn = toolName(b);
+const cat = CATEGORIES_EN.find((c) => c.id === catId);
+const advice = compareAdviceEn(a, b);
+
+const rows: { label: string; av: string; bv: string }[] = [
+  { label: 'Pricing', av: pricingEn(a.pricing).label, bv: pricingEn(b.pricing).label },
+  { label: 'Region', av: regionEn(a.region), bv: regionEn(b.region) },
+  { label: 'Platforms', av: platformsEn(a).join(' · ') || 'n/a', bv: platformsEn(b).join(' · ') || 'n/a' },
+  { label: 'Model', av: modelEn(a) || 'n/a', bv: modelEn(b) || 'n/a' },
+  { label: 'Difficulty', av: skillEn(a.skill_level), bv: skillEn(b.skill_level) },
+  { label: 'Key features', av: skillsEn(a).slice(0, 3).join('; ') || 'n/a', bv: skillsEn(b).slice(0, 3).join('; ') || 'n/a' },
+  { label: 'Top tags', av: (a.tags || []).slice(0, 5).map(tagEn).join(', '), bv: (b.tags || []).slice(0, 5).map(tagEn).join(', ') },
+];
+
+const faqs = [
+  {
+    q: `Which is cheaper, ${an} or ${bn}?`,
+    a: `${an} ${pricingSentenceEn(a.pricing)} ${bn} ${pricingSentenceEn(b.pricing)} If cost matters first, pick the one that is free or offers trial credits.`,
+  },
+  {
+    q: `Which is easier to get started with, ${an} or ${bn}?`,
+    a: `${an} is rated "${skillEn(a.skill_level)}" and ${bn} is rated "${skillEn(b.skill_level)}". For non-technical teammates or beginners, choose the lower bar; for deep customization, the stronger but more complex one may pay off.`,
+  },
+];
+
+const title = `${an} vs ${bn}: pricing, features & best-fit comparison`;
+const description = `${an} (${pricingEn(a.pricing).label}, ${regionEn(a.region)}) compared with ${bn} (${pricingEn(b.pricing).label}, ${regionEn(b.region)}): pricing, region, platforms, model, difficulty and picking advice.`;
+
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/en/' },
+    { name: 'Compare', path: '/en/compare/' },
+    { name: `${an} vs ${bn}`, path: `/en/compare/${a.slug}-vs-${b.slug}/` },
+  ]),
+  faqSchema(faqs),
+];
+---
+
+<EnLayout title={title} description={description} schemas={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/en/" class="hover:text-indigo-600">Home</a><span class="mx-2">/</span>
+      <a href="/en/compare/" class="hover:text-indigo-600">Compare</a><span class="mx-2">/</span>
+      <span class="text-gray-600">{an} vs {bn}</span>
+    </nav>
+
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">{an} vs {bn}</h1>
+    <p class="text-gray-600 leading-relaxed max-w-3xl mb-6">{an} and {bn} are both {cat ? cat.enName : 'AI'} tools. Here is how they compare on pricing, region, platforms, model and difficulty.</p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      {[{ t: a, n: an }, { t: b, n: bn }].map(({ t, n }) => (
+        <div class="bg-white rounded-2xl border border-gray-100 p-5">
+          <div class="flex items-center gap-3 mb-3">
+            <ToolLogo tool={t} size="md" />
+            <div>
+              <a href={`/en/tools/${t.slug}/`} class="font-bold text-gray-900 hover:text-indigo-600">{n}</a>
+              <div class="text-xs text-gray-400">{pricingEn(t.pricing).label} · {regionEn(t.region)}</div>
+            </div>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed">{descEn(t)}</p>
+        </div>
+      ))}
+    </div>
+
+    <section class="mb-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-3">How to choose</h2>
+      <ul class="bg-white rounded-2xl border border-gray-100 p-5 space-y-2 text-sm text-gray-600 leading-relaxed list-disc pl-8">
+        {advice.map((x) => <li>{x}</li>)}
+      </ul>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-3">Side by side</h2>
+      <div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-xs text-gray-400 border-b border-gray-100">
+              <th class="px-4 py-3 font-medium">Attribute</th>
+              <th class="px-4 py-3 font-medium">{an}</th>
+              <th class="px-4 py-3 font-medium">{bn}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            {rows.map((r) => (
+              <tr>
+                <td class="px-4 py-3 text-gray-400 whitespace-nowrap align-top">{r.label}</td>
+                <td class="px-4 py-3 text-gray-700 align-top">{r.av}</td>
+                <td class="px-4 py-3 text-gray-700 align-top">{r.bv}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-3">FAQ</h2>
+      <dl class="bg-white rounded-2xl border border-gray-100 p-5 space-y-4">
+        {faqs.map((f) => (
+          <div>
+            <dt class="text-sm font-semibold text-gray-800 mb-1">{f.q}</dt>
+            <dd class="text-sm text-gray-600 leading-relaxed">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <p class="text-xs text-gray-400 leading-relaxed">
+      Go to the tool pages: <a href={`/en/tools/${a.slug}/`} class="text-indigo-500">{an}</a> · <a href={`/en/tools/${b.slug}/`} class="text-indigo-500">{bn}</a> · <a href="/en/compare/" class="text-indigo-500">all comparisons</a>. Details follow each official site.
+    </p>
+  </div>
+</EnLayout>

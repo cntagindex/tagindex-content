@@ -1,0 +1,146 @@
+---
+import EnLayout from '../../../layouts/EnLayout.astro';
+import ToolLogo from '../../../components/ToolLogo.astro';
+import { TOOLS, byAddedDesc } from '../../../lib/tools';
+import { alternativesFor, shouldHaveAlternatives, isFreeish } from '../../../lib/content';
+import {
+  CATEGORIES_EN, descEn, toolName, pricingEn, pricingSentenceEn, regionSentenceEn, platformsEn, skillsEn, skillEn, tagEn,
+} from '../../../lib/en';
+import { breadcrumbSchema, faqSchema, itemListSchema } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return TOOLS.filter((t) => shouldHaveAlternatives(TOOLS, t)).map((t) => ({ params: { tool: t.slug }, props: { tool: t } }));
+}
+
+const { tool } = Astro.props as { tool: (typeof TOOLS)[number] };
+const name = toolName(tool);
+const cat = CATEGORIES_EN.find((c) => c.id === tool.category);
+const alts = alternativesFor(TOOLS, tool, 6);
+const freeAlts = alts.filter(isFreeish);
+const isPaid = ['付费', '按量计费', '企业版'].includes(tool.pricing);
+
+const reasons: string[] = [];
+if (isPaid) reasons.push(`${name} is listed as "${pricingEn(tool.pricing).label}" — if you want to validate the need at zero cost first, look for similar tools with free or larger trial quotas.`);
+if (tool.region === '海外') reasons.push(`${name} is an overseas service: access may need a compliant network environment and payment options may be limited, so teams in China often switch to locally accessible products.`);
+if (tool.region === '国内') reasons.push(`${name} is a China-based service; if you need an English-first workflow, longer context or stronger multimodal features, overseas alternatives may fit better.`);
+if (freeAlts.length) reasons.push(`${freeAlts.length} of the alternatives below are Free, Free trial or Open source — try before paying.`);
+if (reasons.length < 2) reasons.push('Similar tools differ on platforms, difficulty and pricing model; trying two of them usually settles the question faster than comparing further.');
+
+const faqs = [
+  {
+    q: `What can replace ${name}?`,
+    a: `Our directory lists ${alts.length} comparable tools: ${alts.map(toolName).join(', ')}. ${freeAlts.length ? `${freeAlts.length} of them are free to start (Free / Free trial / Open source). ` : ''}Compare their pricing, region and platforms before switching.`,
+  },
+  {
+    q: `Are there free alternatives to ${name}?`,
+    a: freeAlts.length
+      ? `Yes — ${freeAlts.map(toolName).join(', ')} ${freeAlts.length > 1 ? 'are' : 'is'} listed as free to start. Free quotas and features are set by each official site.`
+      : `None of the closest ${alts.length} alternatives is marked free yet; check each tool page for trial credits and quotas.`,
+  },
+];
+
+const title = `${name} alternatives: ${alts.length} comparable AI tools (2026)`;
+const description = `Looking for an alternative to ${name}? Compare ${alts.length} similar tools on pricing, region and platforms${freeAlts.length ? `, including ${freeAlts.length} free or trial options` : ''}.`;
+
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/en/' },
+    { name: 'Alternatives', path: '/en/alternatives/' },
+    { name: `${name} alternatives`, path: `/en/alternatives/${tool.slug}/` },
+  ]),
+  itemListSchema(`${name} alternatives`, alts.map((t) => ({ name: toolName(t), path: `/en/tools/${t.slug}/` }))),
+  faqSchema(faqs),
+];
+---
+
+<EnLayout title={title} description={description} schemas={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/en/" class="hover:text-indigo-600">Home</a><span class="mx-2">/</span>
+      <a href="/en/alternatives/" class="hover:text-indigo-600">Alternatives</a><span class="mx-2">/</span>
+      <span class="text-gray-600">{name}</span>
+    </nav>
+
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">{name} alternatives <span class="text-base font-normal text-gray-400 ml-1">{alts.length} tools</span></h1>
+    <p class="text-gray-600 leading-relaxed max-w-3xl mb-6"><a href={`/en/tools/${tool.slug}/`} class="text-indigo-600 hover:text-indigo-800">{name}</a> — {descEn(tool)}</p>
+
+    <section class="mb-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-3">Why look for an alternative?</h2>
+      <ul class="bg-white rounded-2xl border border-gray-100 p-5 space-y-2 text-sm text-gray-600 leading-relaxed list-disc pl-8">
+        {reasons.map((r) => <li>{r}</li>)}
+      </ul>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-3">Closest alternatives</h2>
+      <div class="space-y-3">
+        {alts.map((t) => (
+          <div class="bg-white rounded-xl border border-gray-100 p-5">
+            <div class="flex items-start gap-4">
+              <ToolLogo tool={t} size="md" />
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <a href={`/en/tools/${t.slug}/`} class="font-semibold text-gray-900 hover:text-indigo-600">{toolName(t)}</a>
+                  <span class={`inline-block px-2 py-0.5 rounded-full text-xs border font-medium ${pricingEn(t.pricing).cls}`}>{pricingEn(t.pricing).label}</span>
+                  <span class="inline-block px-2 py-0.5 rounded-full text-xs text-gray-500 bg-gray-50 border border-gray-200">{tool.region === '国内' ? 'China' : tool.region === '海外' ? 'Global' : '—'}</span>
+                </div>
+                <p class="text-sm text-gray-600 leading-relaxed mt-2">{descEn(t)}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                  {platformsEn(t).slice(0, 4).map((p) => <span class="inline-block px-2 py-0.5 rounded-full text-xs text-gray-500 bg-gray-50 border border-gray-200">{p}</span>)}
+                  {skillsEn(t).slice(0, 2).map((f) => <span class="inline-block px-2 py-0.5 rounded-full text-xs text-indigo-600 bg-indigo-50 border border-indigo-100">{f}</span>)}
+                  <a href={`/en/tools/${t.slug}/`} class="ml-auto text-xs text-indigo-600 hover:text-indigo-800 whitespace-nowrap">Details →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-3">At a glance</h2>
+      <div class="bg-white rounded-2xl border border-gray-100 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-xs text-gray-400 border-b border-gray-100">
+              <th class="px-4 py-3 font-medium">Tool</th>
+              <th class="px-4 py-3 font-medium">Pricing</th>
+              <th class="px-4 py-3 font-medium">Region</th>
+              <th class="px-4 py-3 font-medium">Platforms</th>
+              <th class="px-4 py-3 font-medium">Difficulty</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            {[tool, ...alts].map((t, i) => (
+              <tr>
+                <td class="px-4 py-3">
+                  <a href={`/en/tools/${t.slug}/`} class="text-indigo-600 hover:text-indigo-800 font-medium">{toolName(t)}{i === 0 ? ' (this tool)' : ''}</a>
+                </td>
+                <td class="px-4 py-3 text-gray-600">{pricingEn(t.pricing).label}</td>
+                <td class="px-4 py-3 text-gray-600">{t.region === '国内' ? 'China' : t.region === '海外' ? 'Global' : '—'}</td>
+                <td class="px-4 py-3 text-gray-600">{platformsEn(t).join(' / ')}</td>
+                <td class="px-4 py-3 text-gray-600">{skillEn(t.skill_level)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-xl font-bold text-gray-900 mb-3">FAQ</h2>
+      <dl class="bg-white rounded-2xl border border-gray-100 p-5 space-y-4">
+        {faqs.map((f) => (
+          <div>
+            <dt class="text-sm font-semibold text-gray-800 mb-1">{f.q}</dt>
+            <dd class="text-sm text-gray-600 leading-relaxed">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <p class="text-xs text-gray-400 leading-relaxed">
+      Based on our listing data (pricing, region, platforms, tags) and editorial judgement — no paid placement. Details follow each official site · <a href="/en/tags/" class="text-indigo-500">browse by tag</a>.
+    </p>
+  </div>
+</EnLayout>

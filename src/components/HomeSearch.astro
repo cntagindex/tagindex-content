@@ -1,0 +1,180 @@
+---
+// 首页大搜索框：提交到 /search?q=…，输入时下拉即时建议（复用 search-client 的索引与检索）
+interface Props {
+  lang?: 'zh' | 'en';
+  placeholder?: string;
+  button?: string;
+  empty?: string;
+  showDesc?: boolean;
+  action?: string;
+  toolHref?: string;
+  sceneHref?: string;
+  scenesLabel?: string;
+}
+const {
+  lang = 'zh',
+  placeholder = '搜索工具、场景或标签',
+  button = '搜索',
+  empty = '未找到匹配工具，换个关键词试试',
+  showDesc = true,
+  action = '/search',
+  toolHref = '/tools/',
+  sceneHref = '/scenes/',
+  scenesLabel = '相关场景',
+} = Astro.props;
+---
+
+<form
+  class="search"
+  id="home-search-form"
+  action={action}
+  method="GET"
+  role="search"
+  autocomplete="off"
+  data-lang={lang}
+  data-empty={empty}
+  data-show-desc={showDesc ? '1' : '0'}
+  data-tool-href={toolHref}
+  data-scene-href={sceneHref}
+  data-scenes-label={scenesLabel}
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <defs>
+      <linearGradient id="tiGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#6366f1"></stop>
+        <stop offset="1" stop-color="#06b6d4"></stop>
+      </linearGradient>
+    </defs>
+    <circle cx="11" cy="11" r="7" stroke="url(#tiGrad)"></circle>
+    <path d="M20 20l-4.2-4.2" stroke="url(#tiGrad)"></path>
+  </svg>
+  <input type="search" name="q" id="home-search-input" placeholder={placeholder} aria-label={placeholder} />
+  <button class="go" type="submit">{button}</button>
+  <div class="hs-suggest" id="home-suggest">
+    <div class="hs-list" id="home-suggest-list"></div>
+  </div>
+</form>
+
+<script>
+  import { loadFuse, searchTools, searchScenes } from '../scripts/search-client';
+
+  const form = document.getElementById('home-search-form') as HTMLFormElement | null;
+  const input = document.getElementById('home-search-input') as HTMLInputElement | null;
+  const box = document.getElementById('home-suggest');
+  const list = document.getElementById('home-suggest-list');
+  const LANG = form?.dataset.lang || 'zh';
+  const EMPTY_TEXT = form?.dataset.empty || '未找到匹配工具，换个关键词试试';
+  const SHOW_DESC = form?.dataset.showDesc !== '0';
+  const TOOL_HREF = form?.dataset.toolHref || '/tools/';
+  const SCENE_HREF = form?.dataset.sceneHref || '/scenes/';
+  const SCENES_LABEL = form?.dataset.scenesLabel || '相关场景';
+  let activeIdx = -1;
+  let seq = 0;
+  let timer: number | undefined;
+
+  function escapeHtml(s: string): string {
+    const map: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(s ?? '').replace(/[&<>"']/g, (c) => map[c]);
+  }
+
+  function logoHtml(t: { logo?: string; icon?: string }): string {
+    if (t.logo) return `<span class="hs-logo"><img src="${t.logo}" alt="" loading="lazy" decoding="async"></span>`;
+    return `<span class="hs-logo">${escapeHtml(t.icon || '')}</span>`;
+  }
+
+  async function runSearch(q: string) {
+    const my = ++seq;
+    let results: Awaited<ReturnType<typeof searchTools>> = [];
+    let scenes: Awaited<ReturnType<typeof searchScenes>> = [];
+    try {
+      [results, scenes] = await Promise.all([searchTools(q), searchScenes(q, LANG === 'en' ? 'en' : 'zh', 3)]);
+    } catch {
+      results = [];
+      scenes = [];
+    }
+    if (my !== seq || !list || !box) return;
+    if (q !== (input?.value || '').trim()) return;
+    const toolsHtml = results
+      .slice(0, 8)
+      .map((t, i) => {
+        const title =
+          LANG === 'en'
+            ? `<span class="hs-name">${escapeHtml(t.name)}</span>`
+            : `<span class="hs-name">${escapeHtml(t.nameCN)}<span class="hs-en">${escapeHtml(t.name)}</span></span>`;
+        const desc = SHOW_DESC ? `<span class="hs-desc" style="display:block">${escapeHtml(t.description)}</span>` : '';
+        return `<a href="${TOOL_HREF}${t.slug}/" class="hs-item" data-idx="${i}">
+            ${logoHtml(t)}
+            <span class="hs-txt">${title}${desc}</span>
+          </a>`;
+      })
+      .join('');
+    const scenesHtml = scenes.length
+      ? `<div class="hs-sec-title">${escapeHtml(SCENES_LABEL)}</div>` +
+        scenes
+          .map(
+            (s) => `<a href="${SCENE_HREF}${s.id}/" class="hs-item">
+              <span class="hs-logo">${escapeHtml(s.emoji)}</span>
+              <span class="hs-txt">
+                <span class="hs-name">${escapeHtml(s.label)}</span>
+                <span class="hs-desc" style="display:block">${escapeHtml(s.tagline)}</span>
+              </span>
+            </a>`,
+          )
+          .join('')
+      : '';
+    if (!toolsHtml && !scenesHtml) {
+      list.innerHTML = `<div class="hs-empty">${escapeHtml(EMPTY_TEXT)}</div>`;
+    } else {
+      list.innerHTML = toolsHtml + scenesHtml;
+    }
+    box.classList.add('show');
+    activeIdx = -1;
+  }
+
+  input?.addEventListener('input', () => {
+    const q = (input?.value || '').trim();
+    window.clearTimeout(timer);
+    if (!q) {
+      box?.classList.remove('show');
+      if (list) list.innerHTML = '';
+      seq++;
+      return;
+    }
+    timer = window.setTimeout(() => runSearch(q), 90);
+  });
+
+  input?.addEventListener('keydown', (e) => {
+    if (!box?.classList.contains('show')) return;
+    const items = list?.querySelectorAll('.hs-item') || [];
+    if (e.key === 'ArrowDown') {
+      activeIdx = Math.min(activeIdx + 1, items.length - 1);
+      updateActive(items);
+      e.preventDefault();
+    } else if (e.key === 'ArrowUp') {
+      activeIdx = Math.max(activeIdx - 1, -1);
+      updateActive(items);
+      e.preventDefault();
+    } else if (e.key === 'Escape') {
+      box.classList.remove('show');
+    } else if (e.key === 'Enter' && activeIdx >= 0) {
+      (items[activeIdx] as HTMLAnchorElement)?.click();
+      e.preventDefault();
+    }
+  });
+
+  function updateActive(items: NodeListOf<Element>) {
+    items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (!target.closest('#home-search-form')) box?.classList.remove('show');
+  });
+
+  // 预热搜索索引，输入时更快出结果
+  if (form) {
+    input?.addEventListener('focus', () => {
+      loadFuse().catch(() => {});
+    });
+  }
+</script>

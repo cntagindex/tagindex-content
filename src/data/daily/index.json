@@ -1,0 +1,19 @@
+{
+ "updated_at": "2026-01-01",
+ "days": [
+  {
+   "date": "2026-01-01",
+   "counts": {
+    "ai": 0,
+    "data": 0,
+    "hot": 0,
+    "movie": 0
+   },
+   "has": [],
+   "ai_headline": "",
+   "data_mainline": "",
+   "hot_top": "",
+   "movie_top": ""
+  }
+ ]
+}

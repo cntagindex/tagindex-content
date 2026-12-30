@@ -1,0 +1,138 @@
+---
+const { placeholder = '搜索 AI 工具... 输入名称、功能、标签...', large = false, full = false } = Astro.props;
+---
+
+<div class={`${large ? (full ? 'w-full' : 'max-w-2xl mx-auto') : 'w-full'}`}>
+  <form action="/search" method="GET" class="relative" id="search-form">
+    <div class="relative">
+      <input
+        type="text"
+        name="q"
+        id="search-input"
+        placeholder={placeholder}
+        autocomplete="off"
+        class={`w-full rounded-xl border border-gray-200 bg-white 
+          ${large ? 'px-6 py-4 pr-14 text-lg' : 'px-4 py-2.5 pr-12 text-sm'}
+          placeholder:text-gray-400 text-gray-900
+          focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400
+          transition-all shadow-sm`}
+      />
+      <button type="submit" class={`absolute right-2 ${large ? 'top-2' : 'top-1'}`}>
+        <span class={`${large ? 'text-xl' : 'text-lg'}`}>🔍</span>
+      </button>
+    </div>
+
+    <div
+      id="search-suggestions"
+      class="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl border border-gray-200 shadow-xl z-50 hidden overflow-hidden"
+    >
+      <div id="suggestions-list" class="max-h-80 overflow-y-auto"></div>
+    </div>
+  </form>
+</div>
+
+<style is:inline>
+  #search-suggestions.show { display: block; }
+  .suggestion-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background-color 0.15s;
+  }
+  .suggestion-item:hover, .suggestion-item.active {
+    background-color: #eef2ff;
+  }
+  .suggestion-item:last-child { border-bottom: none; }
+</style>
+
+<script>
+  // 首页下拉与 /search 页共用：直接 import search-client（同一个模块实例），
+  // 不再依赖「另一个 script 先执行完」的时序，也不再有 logoHtml 未定义的问题。
+  import { loadFuse, searchTools, logoHtml } from '../scripts/search-client';
+
+  window.__tagIndex = { loadFuse, search: searchTools, logoHtml };
+
+  const input = document.getElementById('search-input') as HTMLInputElement | null;
+  const suggestions = document.getElementById('search-suggestions');
+  const list = document.getElementById('suggestions-list');
+  let activeIdx = -1;
+  let seq = 0;
+  let timer: number | undefined;
+
+  function escapeHtml(s: string): string {
+    const map: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(s ?? '').replace(/[&<>"']/g, (c) => map[c]);
+  }
+
+  async function runSearch(q: string) {
+    const my = ++seq;
+    let results: Awaited<ReturnType<typeof searchTools>> = [];
+    try {
+      results = (await searchTools(q)).slice(0, 8);
+    } catch {
+      results = [];
+    }
+    // 丢弃过期结果：输入已变或已有更新的请求在跑
+    if (my !== seq || !list || !suggestions) return;
+    if (q !== (input?.value || '').trim()) return;
+    if (results.length === 0) {
+      list.innerHTML = '<div class="p-3 text-sm text-gray-400">未找到匹配工具，试试其他关键词</div>';
+    } else {
+      list.innerHTML = results
+        .map(
+          (t, i) => `<a href="/tools/${t.slug}/" class="suggestion-item flex items-center gap-3" data-idx="${i}">
+            ${logoHtml(t, 'w-8 h-8 text-xl')}
+            <div>
+              <div class="text-sm font-medium text-gray-900">${escapeHtml(t.nameCN)} <span class="text-xs text-gray-400">${escapeHtml(t.name)}</span></div>
+              <div class="text-xs text-gray-500 line-clamp-1">${escapeHtml(t.description)}</div>
+            </div>
+          </a>`,
+        )
+        .join('');
+    }
+    suggestions.classList.add('show');
+    activeIdx = -1;
+  }
+
+  input?.addEventListener('input', () => {
+    const q = (input?.value || '').trim();
+    window.clearTimeout(timer);
+    if (!q) {
+      suggestions?.classList.remove('show');
+      if (list) list.innerHTML = '';
+      seq++;
+      return;
+    }
+    // 轻微防抖：连续打字只查最后一次，仍然接近实时（90ms）
+    timer = window.setTimeout(() => runSearch(q), 90);
+  });
+
+  // 键盘上下选择 + 回车打开下拉项（回车在下拉未选中时仍走表单提交到 /search?q=）
+  input?.addEventListener('keydown', (e) => {
+    if (!suggestions?.classList.contains('show')) return;
+    const items = list?.querySelectorAll('.suggestion-item') || [];
+    if (e.key === 'ArrowDown') {
+      activeIdx = Math.min(activeIdx + 1, items.length - 1);
+      updateActive(items);
+      e.preventDefault();
+    } else if (e.key === 'ArrowUp') {
+      activeIdx = Math.max(activeIdx - 1, -1);
+      updateActive(items);
+      e.preventDefault();
+    } else if (e.key === 'Escape') {
+      suggestions.classList.remove('show');
+    } else if (e.key === 'Enter' && activeIdx >= 0) {
+      (items[activeIdx] as HTMLAnchorElement)?.click();
+      e.preventDefault();
+    }
+  });
+
+  function updateActive(items: NodeListOf<Element>) {
+    items.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (!target.closest('#search-form')) suggestions?.classList.remove('show');
+  });
+</script>

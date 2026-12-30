@@ -1,0 +1,82 @@
+---
+import EnLayout from '../../../layouts/EnLayout.astro';
+import ToolLogo from '../../../components/ToolLogo.astro';
+import { TOOLS, byAddedDesc } from '../../../lib/tools';
+import { CATEGORIES_EN, descEn, pricingEn, regionEn, toolName } from '../../../lib/en';
+import { breadcrumbSchema, itemListSchema } from '../../../lib/site';
+
+const groups = CATEGORIES_EN.map((cat) => ({
+  cat,
+  tools: TOOLS.filter((t) => t.category === cat.id).sort(byAddedDesc),
+})).filter((g) => g.tools.length > 0);
+
+const total = TOOLS.length;
+const pricingCount = new Map<string, number>();
+for (const t of TOOLS) pricingCount.set(t.pricing, (pricingCount.get(t.pricing) || 0) + 1);
+
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/en/' },
+    { name: 'All tools', path: '/en/tools/' },
+  ]),
+  itemListSchema('AI tools index', TOOLS.slice(0, 100).map((t) => ({ name: toolName(t), path: `/en/tools/${t.slug}/` }))),
+];
+---
+
+<EnLayout
+  title={`All AI tools (${total}) — browse by category`}
+  description={`The full TagIndex directory of ${total} AI tools, grouped into ${groups.length} categories, with pricing type, platforms and availability at a glance.`}
+  schemas={schemas}
+>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/en/" class="hover:text-indigo-600">Home</a><span class="mx-2">/</span><span class="text-gray-600">All tools</span>
+    </nav>
+
+    <header class="mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">All AI tools <span class="text-base font-normal text-gray-400 ml-1">{total} tools</span></h1>
+      <div class="flex flex-wrap gap-2 text-xs">
+        {[...pricingCount.entries()].map(([k, v]) => (
+          <span class={`inline-block px-2.5 py-1 rounded-full border ${pricingEn(k).cls}`}>{pricingEn(k).label} {v}</span>
+        ))}
+        <a href="/en/free/" class="inline-block px-2.5 py-1 rounded-full border border-indigo-200 text-indigo-600 bg-indigo-50">→ Free tools only</a>
+        <a href="/en/compare/" class="inline-block px-2.5 py-1 rounded-full border border-cyan-200 text-cyan-700 bg-cyan-50">→ Compare tools</a>
+      </div>
+    </header>
+
+    <nav class="bg-white rounded-xl border border-gray-100 p-4 mb-8 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+      {groups.map(({ cat, tools }) => (
+        <a href={`#${cat.id}`} class="text-gray-600 hover:text-indigo-600">
+          {cat.icon} {cat.enName}<span class="text-gray-400 text-xs ml-1">{tools.length}</span>
+        </a>
+      ))}
+    </nav>
+
+    {groups.map(({ cat, tools }) => (
+      <section class="mb-10" id={cat.id}>
+        <div class="flex items-baseline gap-3 mb-3 flex-wrap">
+          <h2 class="text-lg font-bold text-gray-900">{cat.icon} {cat.enName}</h2>
+          <span class="text-xs text-gray-400">{tools.length} tools</span>
+          <a href={`/en/categories/${cat.id}/`} class="text-xs text-indigo-600 hover:text-indigo-800 ml-auto">Category page →</a>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-50">
+          {tools.map((t) => (
+            <a href={`/en/tools/${t.slug}/`} class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
+              <ToolLogo tool={t} size="sm" class="!w-7 !h-7 !text-lg" />
+              <div class="flex-1 min-w-0">
+                <span class="text-sm font-medium text-gray-900">{toolName(t)}</span>
+                <p class="text-xs text-gray-500 truncate">{descEn(t)}</p>
+              </div>
+              <span class={`hidden sm:inline-block px-2 py-0.5 rounded-full text-xs border flex-shrink-0 ${pricingEn(t.pricing).cls}`}>{pricingEn(t.pricing).label}</span>
+              <span class="text-xs text-gray-400 flex-shrink-0 hidden sm:inline">{t.region === '国内' ? 'China' : t.region === '海外' ? 'Global' : '—'}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <p class="text-xs text-gray-400 leading-relaxed">
+      Listings are free and public; no paid placement. Pricing and features follow each tool's official site. Found a mistake? Email <a href="mailto:hi@tagindex.cn" class="text-indigo-500 hover:text-indigo-700">hi@tagindex.cn</a>.
+    </p>
+  </div>
+</EnLayout>

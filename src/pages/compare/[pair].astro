@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolLogo from '../../components/ToolLogo.astro';
+import { TOOLS } from '../../lib/tools';
+import { buildPairs, compareAdvice, pricingSentence, regionSentence } from '../../lib/content';
+import { PRICING_META, REGION_LABEL, breadcrumbSchema, faqSchema } from '../../lib/site';
+
+export function getStaticPaths() {
+  return buildPairs(TOOLS).map((p) => ({
+    params: { pair: p.slug },
+    props: { a: p.a, b: p.b, catId: p.category!.id, catName: p.category!.name },
+  }));
+}
+
+const { a, b, catId, catName } = Astro.props as {
+  a: (typeof TOOLS)[number];
+  b: (typeof TOOLS)[number];
+  catId: string;
+  catName: string;
+};
+
+const title = `${a.nameCN} vs ${b.nameCN}：价格、功能与适用场景对比`;
+const description = `${a.nameCN}（${a.pricing}，${a.region || '地区待补充'}）与 ${b.nameCN}（${b.pricing}，${b.region || '地区待补充'}）逐项对比：价格类型、常见用途、支持平台与上手难度，附选型建议。`;
+
+const advice = compareAdvice(a, b);
+
+const rows: { label: string; av: string; bv: string }[] = [
+  { label: '价格类型', av: a.pricing, bv: b.pricing },
+  { label: '可用地区', av: REGION_LABEL[a.region] || a.region || '待补充', bv: REGION_LABEL[b.region] || b.region || '待补充' },
+  { label: '支持平台', av: (a.platform || []).join(' · ') || '待补充', bv: (b.platform || []).join(' · ') || '待补充' },
+  { label: '模型', av: a.model || '待补充', bv: b.model || '待补充' },
+  { label: '上手难度', av: a.skill_level || '待补充', bv: b.skill_level || '待补充' },
+  { label: '核心功能', av: (a.features || []).slice(0, 5).join('、') || '待补充', bv: (b.features || []).slice(0, 5).join('、') || '待补充' },
+  { label: '主要标签', av: (a.tags || []).join('、'), bv: (b.tags || []).join('、') },
+];
+
+const faqs = [
+  {
+    q: `${a.nameCN}和${b.nameCN}哪个更便宜？`,
+    a: `${a.nameCN}${pricingSentence(a.pricing)} ${b.nameCN}${pricingSentence(b.pricing)} 想先控制成本的，可以优先选免费或提供试用额度的那个。`,
+  },
+  {
+    q: `${a.nameCN}和${b.nameCN}哪个更容易上手？`,
+    a: `${a.nameCN}的站内标注上手难度为「${a.skill_level || '待补充'}」，${b.nameCN}为「${b.skill_level || '待补充'}」。给非技术同事或新手使用，优先选门槛更低的那款；需要深度定制时再考虑能力更强但更复杂的。`,
+  },
+  {
+    q: `这两款工具在国内都能正常使用吗？`,
+    a: `${a.nameCN}${regionSentence(a.region)} ${b.nameCN}${regionSentence(b.region)}`,
+  },
+  {
+    q: `这两款工具是否属于同一类，可以互相替代吗？`,
+    a: `两者都归入「${catName}」分类，功能有重叠，但支持平台、上手难度和价格类型不同。建议各用免费额度跑一遍自己的真实任务，再按团队实际终端与预算取舍。`,
+  },
+];
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '工具对比', path: '/compare' },
+    { name: `${a.nameCN} vs ${b.nameCN}`, path: `/compare/${a.slug}-vs-${b.slug}` },
+  ]),
+  faqSchema(faqs),
+];
+
+// 同分类的其他对比，做内链
+const siblingPairs = buildPairs(TOOLS)
+  .filter((p) => p.category!.id === catId && p.slug !== `${a.slug}-vs-${b.slug}`)
+  .slice(0, 6);
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a><span class="mx-2">/</span>
+      <a href="/compare" class="hover:text-indigo-600">工具对比</a><span class="mx-2">/</span>
+      <span class="text-gray-600">{a.nameCN} vs {b.nameCN}</span>
+    </nav>
+
+    <header class="mb-6">
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
+        {a.nameCN} 和 {b.nameCN} 有什么区别？
+      </h1>
+      <p class="text-gray-600 leading-relaxed">
+        同属 <a href={`/categories/${catId}`} class="text-indigo-600 hover:text-indigo-800">{catName}</a> 分类
+      </p>
+    </header>
+
+    <section class="bg-white rounded-2xl border border-gray-100 overflow-hidden mb-8">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-gray-50 text-gray-500 text-xs">
+            <th class="text-left px-4 py-3 font-medium w-28">对比项</th>
+            <th class="text-left px-4 py-3 font-medium">
+              <a href={`/tools/${a.slug}`} class="text-gray-900 hover:text-indigo-600 inline-flex items-center gap-1.5 align-middle"><ToolLogo tool={a} size="xs" />{a.nameCN}</a>
+            </th>
+            <th class="text-left px-4 py-3 font-medium">
+              <a href={`/tools/${b.slug}`} class="text-gray-900 hover:text-indigo-600 inline-flex items-center gap-1.5 align-middle"><ToolLogo tool={b} size="xs" />{b.nameCN}</a>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {rows.map((r) => (
+            <tr>
+              <td class="px-4 py-3 text-gray-400 text-xs align-top">{r.label}</td>
+              <td class="px-4 py-3 text-gray-700 align-top">{r.av}</td>
+              <td class="px-4 py-3 text-gray-700 align-top">{r.bv}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="text-lg font-bold text-gray-900 mb-3">怎么选：三个判断标准</h2>
+      <ul class="space-y-3 text-sm text-gray-600 leading-relaxed">
+        {advice.map((line) => (
+          <li class="flex gap-2"><span class="text-indigo-500 flex-shrink-0">✓</span><span>{line}</span></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="grid gap-4 sm:grid-cols-2 mb-8">
+      {[a, b].map((t) => (
+        <div class="bg-white rounded-2xl border border-gray-100 p-5">
+          <div class="flex items-center gap-2 mb-2">
+            <ToolLogo tool={t} size="md" />
+            <div>
+              <a href={`/tools/${t.slug}`} class="text-base font-bold text-gray-900 hover:text-indigo-600">{t.nameCN}</a>
+              <div class="text-xs text-gray-400">{t.name}</div>
+            </div>
+          </div>
+          <p class="text-sm text-gray-600 leading-relaxed mb-3">{t.description}</p>
+          <div class="flex items-center gap-2 mb-3">
+            <span class={`inline-block px-2 py-0.5 rounded-full text-xs border ${PRICING_META[t.pricing]?.cls || 'bg-gray-50 text-gray-600 border-gray-200'}`}>{t.pricing}</span>
+            <span class="text-xs text-gray-400">{REGION_LABEL[t.region] || t.region || '地区待补充'}</span>
+          </div>
+          <div class="flex gap-3 text-xs">
+            <a href={`/tools/${t.slug}`} class="text-indigo-600 hover:text-indigo-800">查看详细介绍 →</a>
+            <a href={t.url} target="_blank" rel="noopener noreferrer nofollow" class="text-gray-400 hover:text-gray-600">官网 ↗</a>
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <section class="bg-white rounded-2xl border border-gray-100 p-6 mb-8">
+      <h2 class="text-lg font-bold text-gray-800 mb-4">❓ 常见问题</h2>
+      <dl class="space-y-4">
+        {faqs.map((f) => (
+          <div>
+            <dt class="text-sm font-semibold text-gray-800 mb-1">{f.q}</dt>
+            <dd class="text-sm text-gray-600 leading-relaxed">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    {siblingPairs.length > 0 && (
+      <section class="mb-6">
+        <h2 class="text-lg font-bold text-gray-900 mb-3">同分类的其他对比</h2>
+        <div class="grid gap-2 sm:grid-cols-2">
+          {siblingPairs.map((p) => (
+            <a href={`/compare/${p.slug}`} class="bg-white rounded-xl border border-gray-100 px-4 py-3 text-sm text-gray-700 hover:border-indigo-200">
+              {p.a.nameCN} vs {p.b.nameCN}
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <p class="text-xs text-gray-400 leading-relaxed">
+      对比信息来自 TagIndex 站内收录字段，价格与功能可能随产品更新变化，请以各工具官网为准。
+      想看更多同类工具，可回到 <a href={`/categories/${catId}`} class="text-indigo-500">{catName}</a> 分类页。
+    </p>
+  </div>
+
+</BaseLayout>

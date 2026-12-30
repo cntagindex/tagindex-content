@@ -1,0 +1,124 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description?: string;
+  /** 页型：website / article */
+  ogType?: 'website' | 'article';
+  /** 该页是否不索引（如站内搜索结果页） */
+  noindex?: boolean;
+  /** 页面级附加结构化数据 */
+  schemas?: Record<string, unknown>[];
+  publishedAt?: string;
+  updatedAt?: string;
+  /** 独立页面外壳：不渲染全站 Header / Footer（首页极简版使用），页面自行提供顶栏与页脚 */
+  bare?: boolean;
+  /** 界面语言：zh（默认，站内主体）/ en（英文首页） */
+  lang?: 'zh' | 'en';
+  /** 另一语言版本的路径（给出时输出 hreflang 互链），如 / 与 /en/ */
+  alternate?: string;
+}
+
+const {
+  title,
+  description = 'AI 工具标签索引 — 用多维标签精准发现 AI 工具',
+  ogType = 'website',
+  noindex = false,
+  schemas = [],
+  publishedAt,
+  updatedAt,
+  bare = false,
+  lang = 'zh',
+  alternate,
+} = Astro.props;
+const fullTitle = `${title} | TagIndex`;
+const htmlLang = lang === 'en' ? 'en' : 'zh-CN';
+const ogLocale = lang === 'en' ? 'en_US' : 'zh_CN';
+const altZh = lang === 'zh' ? Astro.url.pathname : (alternate || '/');
+const altEn = lang === 'en' ? Astro.url.pathname : (alternate || '/en/');
+
+// 统一使用裸域 https://tagindex.cn 作为权威地址（canonical 与 og:url 一致）
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL('/og-image.png', Astro.site).href;
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'TagIndex',
+  alternateName: 'AI 工具标签索引',
+  url: Astro.site?.href,
+  inLanguage: htmlLang,
+  publisher: {
+    '@type': 'Organization',
+    name: 'TagIndex',
+    url: Astro.site?.href,
+    logo: new URL('/favicon.svg', Astro.site).href,
+  },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: new URL('/search', Astro.site).href + '?q={search_term_string}',
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const allSchemas = [websiteSchema, ...schemas];
+---
+
+<!DOCTYPE html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {alternate && (
+      <>
+        <link rel="alternate" hreflang="zh-CN" href={new URL(altZh, Astro.site).href} />
+        <link rel="alternate" hreflang="en" href={new URL(altEn, Astro.site).href} />
+        <link rel="alternate" hreflang="x-default" href={new URL(altZh, Astro.site).href} />
+      </>
+    )}
+    <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'} />
+    <meta name="applicable-device" content="pc,mobile" />
+    <meta name="theme-color" content="#6366f1" />
+    <meta property="og:site_name" content="TagIndex" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="TagIndex AI 工具 RSS" href="/rss.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+    {schemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+    <script is:inline>
+      var _hmt = _hmt || [];
+      (function() {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?f2fca23fa4edfdb605c3d7142fd1bad7";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script>
+  </head>
+  <body class={bare ? 'min-h-screen flex flex-col' : 'min-h-screen flex flex-col page-bg'}>
+    {!bare && <Header />}
+    <main class={bare ? '' : 'flex-1'}>
+      <slot />
+    </main>
+    {!bare && <Footer />}
+  </body>
+</html>

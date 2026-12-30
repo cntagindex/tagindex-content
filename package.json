@@ -1,0 +1,23 @@
+{
+  "name": "tagindex-site",
+  "version": "1.0.0",
+  "description": "AI工具标签索引导航站 - tagindex.cn",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "postbuild": "node scripts/gen_sitemap.js",
+    "preview": "astro preview",
+    "deploy": "python scripts/build_and_deploy.py"
+  },
+  "dependencies": {
+    "@astrojs/tailwind": "^5.1.0",
+    "astro": "^5.0.0",
+    "fuse.js": "^7.0.0",
+    "tailwindcss": "^3.4.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "^0.5.0"
+  }
+}

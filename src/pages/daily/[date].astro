@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DailyDay from '../../components/DailyDay.astro';
+import { ALL_DATES, getDay, getSiblings, getMeta, weekdayCN } from '../../lib/daily';
+import { breadcrumbSchema } from '../../lib/site';
+
+export function getStaticPaths() {
+  return ALL_DATES.map((date) => ({ params: { date } }));
+}
+
+const { date } = Astro.params as { date: string };
+const day = getDay(date);
+if (!day) throw new Error(`daily data missing: ${date}`);
+const sib = getSiblings(date);
+const meta = getMeta(date);
+const wd = weekdayCN(date);
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '每日热点', path: '/daily' },
+    { name: date, path: `/daily/${date}` },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `TagIndex 每日热点 · ${date}`,
+    description: `${date} 的 AI 看点、数据热点、全网热榜与每日电影资讯聚合。`,
+    url: `https://tagindex.cn/daily/${date}/`,
+    inLanguage: 'zh-CN',
+  },
+];
+---
+
+<BaseLayout
+  title={`每日热点 ${date}（${wd}）· AI / 数据 / 热点 / 电影`}
+  description={`${date} 每日热点归档：${meta?.ai_headline ? `AI 看点「${meta.ai_headline}」；` : ''}${meta?.data_mainline ? `数据热点「${meta.data_mainline}」；` : ''}${meta?.hot_top ? `全网热榜「${meta.hot_top}」；` : ''}${meta?.movie_top ? `新片「${meta.movie_top}」` : ''}`}
+  ogType="article"
+  publishedAt={date}
+  updatedAt={date}
+  schemas={schemas}
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-xs text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a> <span class="mx-1">/</span>
+      <a href="/daily/" class="hover:text-indigo-600">每日热点</a> <span class="mx-1">/</span>
+      <a href="/daily/archive/" class="hover:text-indigo-600">归档</a> <span class="mx-1">/</span>
+      <span class="text-gray-600">{date}</span>
+    </nav>
+
+    <DailyDay day={day} prev={sib.prev} next={sib.next} totalDays={ALL_DATES.length} latestDate={ALL_DATES[0]} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,359 @@
+---
+// 单日「每日热点」内容主体：/daily 首页与 /daily/[date]/ 共用
+import { KIND_LABEL, TOPICS, weekdayCN } from '../lib/daily';
+
+interface Props {
+  day: any;
+  prev?: string | null;
+  next?: string | null;
+  totalDays?: number;
+  latestDate?: string;
+}
+
+const { day, prev = null, next = null, totalDays = 0, latestDate = '' } = Astro.props;
+const d = day;
+const s = d.sources || {};
+const ai = s.ai;
+const data = s.data;
+const hot = s.hot;
+const movie = s.movie;
+const date: string = d.date;
+const wd = weekdayCN(date);
+const [Y, M, D] = date.split('-');
+const prettyDate = `${Number(M)} 月 ${Number(D)} 日`;
+const counts = d.counts || {};
+
+const topicList = (d.topics || []).map((slug: string) => {
+  const t = TOPICS[slug] || {};
+  return { slug, label: t.label || slug, kind: t.kind || 'event' };
+});
+const kindOrder = ['person', 'org', 'event'];
+---
+
+<article class="daily-day">
+  <!-- 日期头部 -->
+  <header class="mb-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold tracking-widest text-indigo-500 uppercase mb-1">Daily Digest · 每日热点</div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">
+          {Y} 年 {prettyDate} <span class="text-lg font-medium text-gray-400 ml-2">{wd}</span>
+        </h1>
+        <p class="text-sm text-gray-500 mt-2">
+          同一天的四份日报合在一页：AI 看点、数据热点、全网热榜、电影资讯。每天自动归档，可按
+          <a href="/daily/topics/" class="text-indigo-600 hover:underline">人物 / 事件</a> 或
+          <a href="/daily/archive/" class="text-indigo-600 hover:underline">时间</a> 回看。
+        </p>
+      </div>
+      <div class="flex items-center gap-2 text-sm">
+        {prev && <a href={`/daily/${prev}/`} class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600 transition-colors">← {prev}</a>}
+        {next && <a href={`/daily/${next}/`} class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:text-indigo-600 transition-colors">{next} →</a>}
+      </div>
+    </div>
+
+    <!-- 四源速览 -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
+      <a href="#ai" class={`rounded-xl border p-4 transition-colors ${ai ? 'bg-indigo-50/60 border-indigo-100 hover:border-indigo-300' : 'bg-gray-50 border-gray-100 opacity-60'}`}>
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-indigo-700">🤖 AI 看点</span>
+          <span class="text-xs text-gray-400">{ai ? `${counts.ai || 0} 条` : '未出'}</span>
+        </div>
+        <p class="text-sm font-medium text-gray-800 mt-2 line-clamp-2">{ai ? ai.headline : '当日暂无 AI 看点'}</p>
+      </a>
+      <a href="#data" class={`rounded-xl border p-4 transition-colors ${data ? 'bg-cyan-50/60 border-cyan-100 hover:border-cyan-300' : 'bg-gray-50 border-gray-100 opacity-60'}`}>
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-cyan-700">📊 数据热点</span>
+          <span class="text-xs text-gray-400">{data ? `${counts.data || 0} 条必读` : '未出'}</span>
+        </div>
+        <p class="text-sm font-medium text-gray-800 mt-2 line-clamp-2">{data ? (data.mainline || '—') : '当日暂无数据热点'}</p>
+      </a>
+      <a href="#hot" class={`rounded-xl border p-4 transition-colors ${hot ? 'bg-rose-50/60 border-rose-100 hover:border-rose-300' : 'bg-gray-50 border-gray-100 opacity-60'}`}>
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-rose-700">🔥 全网热榜</span>
+          <span class="text-xs text-gray-400">{hot ? `${counts.hot || 0} 条` : '未出'}</span>
+        </div>
+        <p class="text-sm font-medium text-gray-800 mt-2 line-clamp-2">{hot ? (hot.resonance?.[0]?.title || hot.boards?.[0]?.items?.[0]?.title || '—') : '当日暂无热点雷达'}</p>
+      </a>
+      <a href="#movie" class={`rounded-xl border p-4 transition-colors ${movie ? 'bg-amber-50/60 border-amber-100 hover:border-amber-300' : 'bg-gray-50 border-gray-100 opacity-60'}`}>
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-amber-700">🎬 电影资讯</span>
+          <span class="text-xs text-gray-400">{movie ? `${counts.movie || 0} 部` : '未出'}</span>
+        </div>
+        <p class="text-sm font-medium text-gray-800 mt-2 line-clamp-2">{movie ? (movie.domestic?.[0]?.title || movie.overseas?.[0]?.title || '—') : '当日暂无电影资讯'}</p>
+      </a>
+    </div>
+  </header>
+
+  <!-- ============================ AI 看点 ============================ -->
+  <section id="ai" class="mb-12 scroll-mt-24">
+    <div class="flex items-center gap-3 mb-4">
+      <h2 class="text-2xl font-bold text-gray-900">🤖 AI 看点</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">社媒日更 · 06:30</span>
+    </div>
+    {ai ? (
+      <div class="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/70 to-white p-6 sm:p-8">
+        <div class="max-w-3xl">
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-gray-900 leading-snug">{ai.headline}</h3>
+          {ai.sub && <p class="text-base text-gray-600 mt-2">{ai.sub}</p>}
+          {ai.one_line && (
+            <p class="mt-4 pl-4 border-l-4 border-indigo-400 text-sm text-gray-700 italic">一句话：{ai.one_line}</p>
+          )}
+        </div>
+        <div class="grid md:grid-cols-2 gap-4 mt-6">
+          {(ai.sections || []).map((sec: any) => (
+            <div class="bg-white rounded-xl border border-gray-100 p-5">
+              <div class="text-xs font-semibold text-indigo-500 tracking-wider">{sec.kicker}</div>
+              <h4 class="text-lg font-bold text-gray-800 mt-1 mb-3">{sec.title}</h4>
+              <ul class="space-y-3">
+                {sec.items.map((it: any) => (
+                  <li>
+                    <div class="text-sm font-semibold text-gray-800">{it.title}</div>
+                    {it.desc && <div class="text-sm text-gray-500 mt-0.5 leading-relaxed">{it.desc}</div>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        {ai.refs?.length > 0 && (
+          <details class="mt-5 text-sm">
+            <summary class="cursor-pointer text-indigo-600 hover:text-indigo-800 select-none">
+              信息来源与原文链接（{ai.refs.length} 条）
+            </summary>
+            <ul class="mt-3 space-y-1.5">
+              {ai.refs.map((r: any) => (
+                <li class="flex gap-2">
+                  <span class="text-gray-300">·</span>
+                  <a href={r.url} target="_blank" rel="noopener noreferrer" class="text-gray-600 hover:text-indigo-600 hover:underline">{r.label}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+    ) : (
+      <p class="text-sm text-gray-400 bg-gray-50 rounded-xl p-5">当日暂无 AI 看点（该任务自 2026-12-15 起产出）。</p>
+    )}
+  </section>
+
+  <!-- ============================ 数据热点 ============================ -->
+  <section id="data" class="mb-12 scroll-mt-24">
+    <div class="flex items-center gap-3 mb-4">
+      <h2 class="text-2xl font-bold text-gray-900">📊 数据热点</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700">10 源采集 · 05:00</span>
+    </div>
+    {data ? (
+      <div class="rounded-2xl border border-gray-100 bg-white p-6 sm:p-8">
+        {data.mainline && (
+          <div class="mb-5 p-4 rounded-xl bg-cyan-50/60 border border-cyan-100">
+            <div class="text-xs font-semibold text-cyan-600 mb-1">主线判断</div>
+            <p class="text-base font-semibold text-gray-800">{data.mainline}</p>
+          </div>
+        )}
+        <div class="flex flex-wrap gap-2 text-xs mb-6">
+          <span class="px-2.5 py-1 rounded-lg bg-gray-50 text-gray-600">新增 <strong>{data.stats?.new ?? 0}</strong> 条</span>
+          <span class="px-2.5 py-1 rounded-lg bg-gray-50 text-gray-600">库存 <strong>{data.stats?.total ?? 0}</strong> 条</span>
+          <span class="px-2.5 py-1 rounded-lg bg-gray-50 text-gray-600">抓取 {data.stats?.runs ?? 0} 次 / 成功 {data.stats?.ok_runs ?? 0}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-gray-50 text-gray-600">跨源热点 {data.stats?.cross ?? 0} 条</span>
+        </div>
+
+        <h3 class="text-lg font-bold text-gray-800 mb-3">今日必读</h3>
+        <ol class="space-y-4">
+          {(data.must_read || []).map((it: any, idx: number) => (
+            <li class="flex gap-3">
+              <span class={`flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold ${idx < 3 ? 'bg-cyan-500 text-white' : 'bg-gray-100 text-gray-500'}`}>{it.rank}</span>
+              <div class="min-w-0">
+                <a href={it.url} target="_blank" rel="noopener noreferrer" class="text-sm sm:text-base font-semibold text-gray-800 hover:text-cyan-700 leading-snug">{it.title}</a>
+                <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-gray-400">
+                  {it.source && <span>{it.source}</span>}
+                  {it.score > 0 && <span class="text-cyan-600 font-semibold">分 {it.score}</span>}
+                  {it.sources > 0 && <span>{it.sources} 源</span>}
+                  {(it.flags || []).filter((f: string) => f !== '跨源').map((f: string) => (
+                    <span class="px-1.5 py-0.5 rounded bg-gray-50 text-gray-500">{f}</span>
+                  ))}
+                </div>
+                {it.comment && <p class="text-sm text-gray-500 mt-1 leading-relaxed">→ {it.comment}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        {data.cross_source?.length > 0 && (
+          <div class="mt-7">
+            <h3 class="text-base font-bold text-gray-800 mb-2">跨源热点（多源印证）</h3>
+            <ul class="grid sm:grid-cols-2 gap-2">
+              {data.cross_source.map((c: any) => (
+                <li class="flex items-start gap-2 text-sm bg-gray-50 rounded-lg px-3 py-2">
+                  <span class="text-gray-800 flex-1 leading-snug">{c.title}</span>
+                  <span class="flex-shrink-0 text-xs text-gray-400 whitespace-nowrap">{c.sources} 源 / {c.count} 条</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+      </div>
+    ) : (
+      <p class="text-sm text-gray-400 bg-gray-50 rounded-xl p-5">当日暂无数据热点。</p>
+    )}
+  </section>
+
+  <!-- ============================ 全网热榜 ============================ -->
+  <section id="hot" class="mb-12 scroll-mt-24">
+    <div class="flex items-center gap-3 mb-4 flex-wrap">
+      <h2 class="text-2xl font-bold text-gray-900">🔥 全网热榜</h2>
+      {hot?.meta?.platforms_ok && (
+        <span class="text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-600">{hot.meta.platforms_ok} 平台热榜 · 03:00</span>
+      )}
+      {hot && (
+        <span class="text-xs text-gray-400">
+          平台 {hot.meta?.platforms_ok}/{hot.meta?.platforms_total} · 话题 {hot.meta?.total} 条
+          {hot.meta?.finished_at ? ` · 采集于 ${hot.meta.finished_at}` : ''}
+        </span>
+      )}
+    </div>
+    {hot ? (
+      <>
+        {(hot.resonance?.length > 0) && (
+          <div class="mb-5 rounded-2xl border border-rose-100 bg-rose-50/50 p-5">
+            <div class="text-sm font-bold text-rose-700 mb-3">跨平台共振话题（同一话题同时登上多个平台）</div>
+            <ol class="space-y-2">
+              {hot.resonance.slice(0, 8).map((r: any, i: number) => (
+                <li class="flex items-start gap-2 text-sm">
+                  <span class="text-rose-400 font-bold w-5">{i + 1}</span>
+                  <div class="min-w-0">
+                    {r.url ? (
+                      <a href={r.url} target="_blank" rel="noopener noreferrer" class="font-semibold text-gray-800 hover:text-rose-600">{r.title}</a>
+                    ) : <span class="font-semibold text-gray-800">{r.title}</span>}
+                    <span class="text-gray-500 ml-2">— {r.distribution}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        <div class="grid md:grid-cols-2 gap-4">
+          {(hot.boards || []).map((b: any) => (
+            <div class="rounded-2xl border border-gray-100 bg-white p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-gray-800">{b.name}</h3>
+                <span class="text-xs text-gray-400">展示前 {b.items.length} / 共 {b.total} 条</span>
+              </div>
+              <ol class="space-y-2">
+                {b.items.map((it: any) => (
+                  <li class="flex items-start gap-2 text-sm">
+                    <span class={`flex-shrink-0 w-5 text-right font-bold ${it.rank <= 3 ? 'text-rose-500' : 'text-gray-300'}`}>{it.rank}</span>
+                    <div class="min-w-0 flex-1">
+                      <a href={it.url} target="_blank" rel="noopener noreferrer" class="text-gray-700 hover:text-rose-600 leading-snug">{it.title}</a>
+                      {it.is_new && <span class="ml-1 text-[10px] px-1 py-0.5 rounded bg-green-50 text-green-600 align-middle">新</span>}
+                    </div>
+                    {it.hot && <span class="flex-shrink-0 text-xs text-gray-400 whitespace-nowrap">{it.hot}</span>}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+        <p class="text-xs text-gray-400 mt-3">热榜数据来自各平台公开榜单，仅作趋势参考；点击标题跳转平台原话题。</p>
+      </>
+    ) : (
+      <p class="text-sm text-gray-400 bg-gray-50 rounded-xl p-5">当日暂无全网热榜（热点雷达自 2026-12-20 起采集，历史会逐日累积）。</p>
+    )}
+  </section>
+
+  <!-- ============================ 电影资讯 ============================ -->
+  <section id="movie" class="mb-12 scroll-mt-24">
+    <div class="flex items-center gap-3 mb-4 flex-wrap">
+      <h2 class="text-2xl font-bold text-gray-900">🎬 电影资讯</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">新片元数据清单 · 04:30</span>
+      {movie && <span class="text-xs text-gray-400">本期 {movie.total} 部（国内 {(movie.domestic || []).length} / 国外 {(movie.overseas || []).length}）</span>}
+    </div>
+    {movie ? (
+      <div class="rounded-2xl border border-gray-100 bg-white p-6">
+        <h3 class="text-base font-bold text-gray-800 mb-3">国内院线新片</h3>
+        {(movie.domestic || []).length === 0 ? (
+          <p class="text-sm text-gray-400">本期无国内新片。</p>
+        ) : (
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {movie.domestic.map((m: any) => (
+              <div class="rounded-xl border border-gray-100 bg-gray-50/60 p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-gray-800 text-sm leading-snug">{m.title}</div>
+                    {m.original && m.original !== m.title && <div class="text-xs text-gray-400 mt-0.5 truncate">{m.original}</div>}
+                  </div>
+                  <div class="text-right flex-shrink-0">
+                    <div class="text-sm font-bold text-amber-600">★ {m.rating || '—'}</div>
+                    <div class="text-[10px] text-gray-400">{m.votes ? `${m.votes} 人评` : '暂无评分'}</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span class="text-xs text-gray-500">📅 {m.release_date || '档期未定'}</span>
+                  {(m.genres || []).slice(0, 3).map((g: string) => (
+                    <span class="text-[11px] px-1.5 py-0.5 rounded bg-white text-gray-500 border border-gray-100">{g}</span>
+                  ))}
+                </div>
+                <div class="flex flex-wrap gap-1.5 mt-2 text-[11px]">
+                  <span class={`px-1.5 py-0.5 rounded ${m.has_cn_license ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-400'}`}>
+                    {m.has_cn_license ? '公映许可已公示' : '公映许可未见公示'}
+                  </span>
+                  {(m.channels || []).map((c: string) => (
+                    <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600">{c}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {(movie.overseas || []).length > 0 && (
+          <details class="mt-5">
+            <summary class="cursor-pointer text-sm text-amber-700 font-medium select-none">国外重点市场新片（{movie.overseas.length} 部）</summary>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
+              {movie.overseas.map((m: any) => (
+                <div class="rounded-xl border border-gray-100 bg-gray-50/60 p-4">
+                  <div class="font-bold text-gray-800 text-sm">{m.title}</div>
+                  {m.original && m.original !== m.title && <div class="text-xs text-gray-400 truncate">{m.original}</div>}
+                  <div class="text-xs text-gray-500 mt-2">📅 {m.release_date} · ★ {m.rating || '—'}</div>
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+        <p class="text-xs text-gray-400 mt-4">数据来源：TMDB（This product uses the TMDB API but is not endorsed or certified by TMDB.）· 仅影片元数据，不含任何播放地址。</p>
+      </div>
+    ) : (
+      <p class="text-sm text-gray-400 bg-gray-50 rounded-xl p-5">当日暂无电影资讯（MovieWatch 自 2026-12-20 起产出）。</p>
+    )}
+  </section>
+
+  <!-- ============================ 人物 / 事件 ============================ -->
+  {d.topics?.length > 0 && (
+    <section class="mb-10">
+      <h2 class="text-lg font-bold text-gray-900 mb-2">🏷️ 今日涉及的人物 / 事件</h2>
+      <p class="text-xs text-gray-400 mb-3">点进去可以看该主题跨天、跨日报的完整时间线。</p>
+      <div class="space-y-2">
+        {kindOrder.map((kind) => {
+          const arr = topicList.filter((t: any) => t.kind === kind);
+          return arr.length ? (
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs text-gray-400 w-20 flex-shrink-0">{KIND_LABEL[kind]}</span>
+              {arr.map((t: any) => (
+                <a href={`/daily/topics/${t.slug}/`} class="px-3 py-1 rounded-full bg-white border border-gray-200 text-sm text-gray-600 hover:border-indigo-300 hover:text-indigo-600 transition-colors">
+                  {t.label}
+                </a>
+              ))}
+            </div>
+          ) : null;
+        })}
+      </div>
+    </section>
+  )}
+
+  <!-- 底部导航 -->
+  <nav class="flex items-center justify-between border-t border-gray-100 pt-6 text-sm">
+    <div>{prev ? <a href={`/daily/${prev}/`} class="text-indigo-600 hover:underline">← {prev}</a> : <span class="text-gray-300">已是最早一天</span>}</div>
+    <a href="/daily/archive/" class="text-gray-500 hover:text-indigo-600">全部 {totalDays} 天归档</a>
+    <div>{next ? <a href={`/daily/${next}/`} class="text-indigo-600 hover:underline">{next} →</a> : <span class="text-gray-300">已是最新一天</span>}</div>
+  </nav>
+</article>

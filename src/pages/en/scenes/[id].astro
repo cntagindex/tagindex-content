@@ -1,0 +1,204 @@
+---
+import EnLayout from '../../../layouts/EnLayout.astro';
+import ToolLogo from '../../../components/ToolLogo.astro';
+import { SCENES_EN, SCENE_EN_BY_ID, toolName, descEn, tagEn, pricingEn, regionEn, platformsEn } from '../../../lib/en';
+import { toolOf, type Scene } from '../../../lib/scenes';
+import { breadcrumbSchema, faqSchema, itemListSchema } from '../../../lib/site';
+import type { ToolItem } from '../../../lib/tools';
+import { isFreeish } from '../../../lib/tools';
+
+export function getStaticPaths() {
+  return SCENES_EN.map((scene) => ({ params: { id: scene.id }, props: { scene } }));
+}
+
+interface Props {
+  scene: Scene;
+}
+const { scene } = Astro.props as Props;
+
+type PickRow = { slug: string; fit: string; why: string; note?: string; tool: ToolItem };
+const pickRows: PickRow[] = scene.picks
+  .map((p) => {
+    const tool = toolOf(p.slug);
+    return tool ? { ...p, tool } : null;
+  })
+  .filter((x): x is PickRow => x !== null);
+
+const quickRows = scene.quick
+  .map((q) => {
+    const first = toolOf(q.first);
+    if (!first) return null;
+    const alt = (q.alt || []).map(toolOf).filter((t): t is ToolItem => !!t);
+    return { ...q, first, alt };
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
+
+const stepRows = scene.steps.map((s) => ({ ...s, tools: s.slugs.map(toolOf).filter((t): t is ToolItem => !!t) }));
+const relatedScenes = scene.related.map((id) => SCENE_EN_BY_ID[id]).filter((s): s is Scene => !!s);
+
+const toolsAll = pickRows.map((r) => r.tool);
+const stats = {
+  total: toolsAll.length,
+  domestic: toolsAll.filter((t) => t.region === '国内').length,
+  freeish: toolsAll.filter(isFreeish).length,
+};
+
+const schemas = [
+  breadcrumbSchema([
+    { name: 'Home', path: '/en/' },
+    { name: 'Use cases', path: '/en/scenes/' },
+    { name: scene.label, path: `/en/scenes/${scene.id}/` },
+  ]),
+  itemListSchema(scene.h1, pickRows.map((r) => ({ name: toolName(r.tool), path: `/en/tools/${r.tool.slug}/` }))),
+  faqSchema(scene.faq),
+];
+const pill = 'inline-block px-2 py-0.5 rounded-full text-xs border';
+---
+
+<EnLayout title={scene.title} description={scene.description} schemas={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-xs text-gray-400 mb-3" aria-label="Breadcrumb">
+      <a href="/en/" class="hover:text-indigo-600">Home</a><span class="mx-1.5">/</span>
+      <a href="/en/scenes/" class="hover:text-indigo-600">Use cases</a><span class="mx-1.5">/</span>
+      <span class="text-gray-500">{scene.label}</span>
+    </nav>
+
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">{scene.emoji} {scene.h1}</h1>
+    <p class="text-gray-600 leading-relaxed max-w-3xl mb-4">{scene.lead}</p>
+    <div class="flex flex-wrap gap-2 text-xs text-gray-500 mb-8">
+      <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-100">{stats.total} picks</span>
+      <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-100">{stats.domestic} directly accessible in China</span>
+      <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-100">{stats.freeish} free to start</span>
+      <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-100">Reviewed {scene.reviewed_at}</span>
+    </div>
+
+    {quickRows.length > 0 && (
+      <section class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">30-second overview: what to try first</h2>
+        <div class="bg-white rounded-xl border border-gray-100 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-xs text-gray-400">
+                <th class="px-4 pt-3 pb-2 font-medium">Your task</th>
+                <th class="px-4 pt-3 pb-2 font-medium">Try first</th>
+                <th class="px-4 pt-3 pb-2 font-medium">Alternatives</th>
+                <th class="px-4 pt-3 pb-2 font-medium">Pricing / region</th>
+              </tr>
+            </thead>
+            <tbody>
+              {quickRows.map((q) => (
+                <tr class="border-t border-gray-100">
+                  <td class="px-4 py-3 align-top">
+                    <div class="font-medium text-gray-800">{q.task}</div>
+                    {q.sub && <div class="text-xs text-gray-400 mt-0.5">{q.sub}</div>}
+                  </td>
+                  <td class="px-4 py-3 align-top">
+                    <a href={`/en/tools/${q.first.slug}/`} class="font-medium text-indigo-600 hover:text-indigo-800">{toolName(q.first)}</a>
+                  </td>
+                  <td class="px-4 py-3 align-top text-gray-600">
+                    {q.alt.map((t, i) => (
+                      <span>{i > 0 && <span class="text-gray-300">, </span>}<a href={`/en/tools/${t.slug}/`} class="hover:text-indigo-600">{toolName(t)}</a></span>
+                    ))}
+                    {q.alt.length === 0 && <span class="text-gray-300">—</span>}
+                  </td>
+                  <td class="px-4 py-3 align-top whitespace-nowrap">
+                    <span class={`${pill} ${pricingEn(q.first.pricing).cls}`}>{pricingEn(q.first.pricing).label}</span>
+                    <span class="ml-1 text-xs text-gray-400">{q.first.region === '国内' ? 'China' : q.first.region === '海外' ? 'Global' : '—'}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    <section class="mb-10">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">Why each pick made the list</h2>
+      <div class="space-y-4">
+        {pickRows.map(({ tool, fit, why, note }) => (
+          <div class="bg-white rounded-xl border border-gray-100 p-5 hover:border-indigo-200 transition-colors">
+            <div class="flex items-start gap-4">
+              <ToolLogo tool={tool} size="md" />
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <a href={`/en/tools/${tool.slug}/`} class="font-semibold text-gray-900 hover:text-indigo-600 transition-colors">{toolName(tool)}</a>
+                  <span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-600 border border-indigo-100">{fit}</span>
+                </div>
+                <p class="text-sm text-gray-600 leading-relaxed mt-2">{why}</p>
+                {note && <p class="text-xs text-gray-400 leading-relaxed mt-2">Note: {note}</p>}
+                <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                  <span class={`${pill} font-medium ${pricingEn(tool.pricing).cls}`}>{pricingEn(tool.pricing).label}</span>
+                  <span class="inline-block px-2 py-0.5 rounded-full text-xs text-gray-500 bg-gray-50 border border-gray-200">{tool.region === '国内' ? 'China' : tool.region === '海外' ? 'Global' : 'Region n/a'}</span>
+                  {tool.tags.slice(0, 3).map((tag) => (
+                    <span class="inline-block px-2 py-0.5 rounded-full text-xs text-indigo-600 bg-indigo-50 border border-indigo-100">{tagEn(tag)}</span>
+                  ))}
+                  <a href={`/en/tools/${tool.slug}/`} class="ml-auto text-xs text-indigo-600 hover:text-indigo-800 whitespace-nowrap">Details →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {stepRows.length > 0 && (
+      <section class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">One workflow: chaining the tools together</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {stepRows.map((s) => (
+            <div class="bg-white rounded-xl border border-gray-100 p-4">
+              <div class="text-[11px] font-semibold text-indigo-500 tracking-wide mb-1">{s.k}</div>
+              <h3 class="font-bold text-gray-900 text-sm mb-1">{s.title}</h3>
+              <p class="text-xs text-gray-500 leading-relaxed">{s.desc}</p>
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                {s.tools.map((t) => (
+                  <a href={`/en/tools/${t.slug}/`} class="inline-block px-2 py-0.5 rounded-full text-xs text-indigo-600 bg-indigo-50 border border-indigo-100 hover:bg-indigo-100">{toolName(t)}</a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {scene.faq.length > 0 && (
+      <section class="mb-10">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">FAQ</h2>
+        <div class="space-y-2">
+          {scene.faq.map((f) => (
+            <details class="bg-white rounded-xl border border-gray-100 p-4">
+              <summary class="text-sm font-semibold text-gray-800 cursor-pointer">{f.q}</summary>
+              <p class="text-sm text-gray-600 leading-relaxed mt-2">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {relatedScenes.length > 0 && (
+      <section class="mb-10">
+        <div class="flex items-center gap-2 mb-4">
+          <h2 class="text-xl font-bold text-gray-900">Related use cases</h2>
+          <a href="/en/scenes/" class="ml-auto text-xs text-indigo-600 hover:text-indigo-800">All use cases →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {relatedScenes.map((r) => (
+            <a href={`/en/scenes/${r.id}/`} class="bg-white rounded-xl border border-gray-100 p-4 hover:border-indigo-300 hover:shadow-md transition-all group">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xl">{r.emoji}</span>
+                <span class="font-semibold text-gray-900 text-sm group-hover:text-indigo-600 transition-colors">{r.label}</span>
+              </div>
+              <p class="text-xs text-gray-500 leading-relaxed">{r.tagline}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <p class="mt-10 text-xs text-gray-400 leading-relaxed">
+      Picks are based on our listing data and editorial judgement, with no paid placement. Details follow each tool's official site · Reviewed {scene.reviewed_at}.<br>
+      Spotted an error? <a href="mailto:hi@tagindex.cn" class="text-indigo-500 hover:text-indigo-700">hi@tagindex.cn</a> · Want a tool added? <a href="/en/submit/" class="text-indigo-500 hover:text-indigo-700">Submit a tool (free)</a>
+    </p>
+  </div>
+</EnLayout>

@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="关于我们" description="TagIndex — AI 工具标签索引，用多维标签精准发现 AI 工具。">
+
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <h1 class="text-2xl font-bold text-gray-900 mb-6">关于 <span class="gradient-text">TagIndex</span></h1>
+
+  <div class="space-y-6 text-gray-600 leading-relaxed">
+    <p>
+      <strong class="gradient-text">TagIndex</strong> 是一个 AI 工具标签索引平台，
+      目标是用多维标签体系帮助用户精准发现适合自己的 AI 工具。
+    </p>
+
+    <div class="bg-white rounded-xl border border-gray-100 p-5">
+      <h2 class="font-bold text-gray-800 mb-3">✨ 我们的特色</h2>
+      <ul class="space-y-3 text-sm">
+        <li class="flex items-start gap-2">
+          <span class="text-indigo-500 mt-0.5">🏷️</span>
+          <span><strong>多维标签</strong> — 按场景、模态、价格、地区、平台等多维度筛选，不只是分类</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-indigo-500 mt-0.5">📊</span>
+          <span><strong>数据驱动</strong> — 持续收录新工具，按收录时间与多维标签整理</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-indigo-500 mt-0.5">🔥</span>
+          <span><strong>每日热点</strong> — 每天聚合 AI 看点、数据热点、全网热榜与电影资讯，按日归档，可按人物 / 事件回看</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-indigo-500 mt-0.5">🔍</span>
+          <span><strong>来源可查</strong> — 所有内容标注来源与原文链接，可追溯可纠错</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 p-5">
+      <h2 class="font-bold text-gray-800 mb-3">🧭 怎么用这个站</h2>
+      <ul class="space-y-2 text-sm">
+        <li><a href="/scenes" class="text-indigo-600 hover:text-indigo-800">场景推荐</a> — 按「我是谁？/ 我想做什么？」找工具，每页只给几款并写明理由。</li>
+        <li><a href="/free" class="text-indigo-600 hover:text-indigo-800">免费工具</a> — 只看免费、免费试用与开源产品。</li>
+        <li><a href="/compare" class="text-indigo-600 hover:text-indigo-800">工具对比</a> — 同类工具的价格、平台、适用场景逐项对比。</li>
+        <li><a href="/tools" class="text-indigo-600 hover:text-indigo-800">全部工具</a> — 按分类列出的完整索引。</li>
+        <li><a href="/tags" class="text-indigo-600 hover:text-indigo-800">标签索引</a> — 按「LLM、RAG、PPT、TTS」等标签横向筛选。</li>
+        <li><a href="/daily" class="text-indigo-600 hover:text-indigo-800">每日热点</a> — 每天四份日报一页看完，历史按日归档、按人物 / 事件聚合。</li>
+        <li><a href="/search" class="text-indigo-600 hover:text-indigo-800">站内搜索</a> — 输入名称、功能或标签关键词即可查找工具。</li>
+      </ul>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 p-5">
+      <h2 class="font-bold text-gray-800 mb-3">📮 联系与参与</h2>
+      <ul class="space-y-2 text-sm">
+        <li>📮 收录申请：<a href="/submit" class="text-indigo-600 hover:text-indigo-800">/submit 填表</a>（只此一个渠道；免费收录，5 天内邮件回复审核结论）</li>
+        <li>🔥 每日热点：<a href="/daily" class="text-indigo-600 hover:text-indigo-800">/daily</a> · 归档 <a href="/daily/archive" class="text-indigo-600 hover:text-indigo-800">/daily/archive</a></li>
+        <li>🔗 站点地图：<a href="/sitemap.xml" class="text-indigo-600 hover:text-indigo-800">sitemap.xml</a></li>
+        <li>🔒 隐私政策：<a href="/privacy" class="text-indigo-600 hover:text-indigo-800">/privacy</a>（我们如何对待您提交的信息）</li>
+      </ul>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 p-5">
+      <h2 class="font-bold text-gray-800 mb-3">✅ 完全免费，不设付费墙</h2>
+      <ul class="space-y-2 text-sm">
+        <li>站内所有收录信息、对比页与每日热点内容<strong>免费公开阅读</strong>，无需注册、无需付费。</li>
+        <li>不收取任何「收录费」「排名费」：排序只依据<strong>收录时间（新收录在前）</strong>，不因付费改变。站内不设评分。目前只开放免费收录；加急审核即将开放（见 <a href="/submit" class="text-indigo-600 hover:text-indigo-800">/submit</a>），届时付费也只影响审核速度，不影响是否收录与排序。</li>
+        <li>外链一律指向工具<strong>官方网站</strong>，不设跳转返佣链接。</li>
+      </ul>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 p-5">
+      <h2 class="font-bold text-gray-800 mb-3">📋 收录标准</h2>
+      <ul class="space-y-2 text-sm">
+        <li><strong>可访问</strong>：官网能正常打开，可实际使用或申请试用。</li>
+        <li><strong>信息可核</strong>：名称、官网、价格类型、支持平台以官方页面为准，逐条填写。</li>
+        <li><strong>场景明确</strong>：能归入现有分类，并至少在两个标签维度上有区分度。</li>
+        <li><strong>不收录</strong>：无自有能力的套壳产品、无法验证真实性的产品、含明显违规内容的产品。</li>
+      </ul>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 p-5">
+      <h2 class="font-bold text-gray-800 mb-3">🔄 更新与排序说明</h2>
+      <ul class="space-y-2 text-sm">
+        <li>新工具按「收录时间」倒序排列，详情页标注收录日期。</li>
+        <li>站内不设用户评分，也不做评分排序；找工具请按分类、标签、价格、地区与平台筛选。</li>
+        <li>价格、平台等信息可能滞后于产品更新，<strong>下单或注册前请以各工具官网为准</strong>。</li>
+        <li>发现错误可邮件告知，核验后更正。</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+</BaseLayout>

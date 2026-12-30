@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SCENES, sceneStats } from '../../lib/scenes';
+import { breadcrumbSchema, itemListSchema } from '../../lib/site';
+
+const roles = SCENES.filter((s) => s.type === 'role');
+const tasks = SCENES.filter((s) => s.type === 'task');
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '场景推荐', path: '/scenes/' },
+  ]),
+  itemListSchema(
+    '我是谁？我想做什么？按场景找 AI 工具',
+    SCENES.map((s) => ({ name: s.label, path: `/scenes/${s.id}/` })),
+  ),
+];
+---
+
+<BaseLayout
+  title="场景推荐：我是谁？我想做什么？按场景找 AI 工具"
+  description={`我是谁？我想做什么？按这两种方式找 AI 工具：${SCENES.length} 个场景，覆盖教师、学生、开发者、设计师、电商、游戏美术、审计、求职，以及做视频、做图、写代码、搭 Agent、翻译、解题、写论文、做 SEO 等——每页精选若干工具，写明为什么适合、价格与地区，优先列国内可直接访问的工具。`}
+  schemas={schemas}
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-wrap items-center gap-3 mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">🎯 场景推荐</h1>
+      <span class="text-xs px-2.5 py-1 rounded-full bg-white border border-gray-100 text-gray-500">{SCENES.length} 个场景</span>
+      <span class="text-xs px-2.5 py-1 rounded-full bg-white border border-gray-100 text-gray-500">我是谁？ {roles.length}</span>
+      <span class="text-xs px-2.5 py-1 rounded-full bg-white border border-gray-100 text-gray-500">我想做什么？ {tasks.length}</span>
+    </div>
+
+    {[
+      { heading: '我是谁？', emoji: '🧑‍💻', list: roles },
+      { heading: '我想做什么？', emoji: '🛠️', list: tasks },
+    ].map((group) => (
+      <section class="mb-10">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="text-xl">{group.emoji}</span>
+          <h2 class="text-xl font-bold text-gray-900">{group.heading}</h2>
+          <span class="text-sm text-gray-400">{group.list.length} 个</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {group.list.map((s) => {
+            const st = sceneStats(s);
+            return (
+              <a
+                href={`/scenes/${s.id}/`}
+                class="bg-white rounded-xl border border-gray-100 p-5 hover:border-indigo-300 hover:shadow-md transition-all group"
+              >
+                <div class="flex items-center gap-3 mb-2">
+                  <span class="text-2xl">{s.emoji}</span>
+                  <h3 class="text-lg font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">{s.label}</h3>
+                </div>
+                <p class="text-sm text-gray-500 mb-3 leading-relaxed">{s.tagline}</p>
+                <div class="flex flex-wrap gap-1.5 mb-2">
+                  {st.tools.slice(0, 3).map((t) => (
+                    <span class="inline-block px-2 py-0.5 rounded-full text-xs text-indigo-600 bg-indigo-50 border border-indigo-100">{t.nameCN}</span>
+                  ))}
+                  {st.total > 3 && <span class="text-xs text-gray-400">+{st.total - 3}</span>}
+                </div>
+                <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-400">
+                  <span>推荐 <strong class="text-gray-600">{st.total}</strong> 款</span>
+                  <span>国内可用 <strong class="text-gray-600">{st.domestic}</strong></span>
+                  <span>免费开始 <strong class="text-gray-600">{st.freeish}</strong></span>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+
+    <p class="mt-10 text-xs text-gray-400 leading-relaxed">
+      推荐基于站内信息（价格、平台、地区）与编辑判断，不含付费位，也不影响任何工具是否被收录；信息以各工具官网为准。<br>
+      想加入某个场景？<a href="/submit" class="text-indigo-500 hover:text-indigo-700">提交收录（免费）</a>，或在纠错邮件里告诉我们场景建议：<a href="mailto:hi@tagindex.cn" class="text-indigo-500 hover:text-indigo-700">hi@tagindex.cn</a>。
+    </p>
+  </div>
+</BaseLayout>

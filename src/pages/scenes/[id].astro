@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolLogo from '../../components/ToolLogo.astro';
+import { SCENES, SCENE_BY_ID, sceneStats, toolOf, type Scene } from '../../lib/scenes';
+import { PRICING_META, REGION_LABEL, breadcrumbSchema, faqSchema, itemListSchema } from '../../lib/site';
+import type { ToolItem } from '../../lib/tools';
+
+export function getStaticPaths() {
+  return SCENES.map((scene) => ({ params: { id: scene.id }, props: { scene } }));
+}
+
+interface Props {
+  scene: Scene;
+}
+const { scene } = Astro.props as Props;
+const st = sceneStats(scene);
+
+type PickRow = { slug: string; fit: string; why: string; note?: string; tool: ToolItem };
+const pickRows: PickRow[] = scene.picks
+  .map((p) => {
+    const tool = toolOf(p.slug);
+    return tool ? { ...p, tool } : null;
+  })
+  .filter((x): x is PickRow => x !== null);
+
+const quickRows = scene.quick
+  .map((q) => {
+    const first = toolOf(q.first);
+    if (!first) return null;
+    const alt = (q.alt || []).map(toolOf).filter((t): t is ToolItem => !!t);
+    return { ...q, first, alt };
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
+
+const stepRows = scene.steps.map((s) => ({
+  ...s,
+  tools: s.slugs.map(toolOf).filter((t): t is ToolItem => !!t),
+}));
+
+const relatedScenes = scene.related
+  .map((id) => SCENE_BY_ID[id])
+  .filter((s): s is Scene => !!s);
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '场景推荐', path: '/scenes/' },
+    { name: scene.label, path: `/scenes/${scene.id}/` },
+  ]),
+  itemListSchema(
+    scene.h1,
+    pickRows.map((r) => ({ name: r.tool.nameCN, path: `/tools/${r.tool.slug}/` })),
+  ),
+  faqSchema(scene.faq),
+];
+
+const pill = 'inline-block px-2 py-0.5 rounded-full text-xs border';
+---
+
+<BaseLayout title={scene.title} description={scene.description} schemas={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-xs text-gray-400 mb-3" aria-label="面包屑">
+      <a href="/" class="hover:text-indigo-600">首页</a>
+      <span class="mx-1.5">/</span>
+      <a href="/scenes/" class="hover:text-indigo-600">场景推荐</a>
+      <span class="mx-1.5">/</span>
+      <span class="text-gray-500">{scene.label}</span>
+    </nav>
+
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">{scene.emoji} {scene.h1}</h1>
+    <p class="text-gray-600 leading-relaxed max-w-3xl mb-4">{scene.lead}</p>
+    <div class="flex flex-wrap gap-2 text-xs text-gray-500 mb-8">
+      <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-100">推荐 {st.total} 款</span>
+      <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-100">国内可直接用 {st.domestic} 款</span>
+      <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-100">可免费开始 {st.freeish} 款</span>
+      <span class="px-2.5 py-1 rounded-lg bg-white border border-gray-100">最近核对 {scene.reviewed_at}</span>
+    </div>
+
+    {/* 01 速览表 */}
+    <section class="mb-10">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-xl">⚡</span>
+        <h2 class="text-xl font-bold text-gray-900">30 秒速览：手上的活，先试哪个</h2>
+      </div>
+      <div class="bg-white rounded-xl border border-gray-100 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-xs text-gray-400">
+              <th class="px-4 pt-3 pb-2 font-medium">你要做的事</th>
+              <th class="px-4 pt-3 pb-2 font-medium">先试</th>
+              <th class="px-4 pt-3 pb-2 font-medium">备选</th>
+              <th class="px-4 pt-3 pb-2 font-medium">价格 / 地区</th>
+            </tr>
+          </thead>
+          <tbody>
+            {quickRows.map((q) => {
+              const pm = PRICING_META[q.first.pricing] || { label: q.first.pricing, cls: 'bg-gray-50 text-gray-600 border-gray-200' };
+              return (
+                <tr class="border-t border-gray-100">
+                  <td class="px-4 py-3 align-top">
+                    <div class="font-medium text-gray-800">{q.task}</div>
+                    {q.sub && <div class="text-xs text-gray-400 mt-0.5">{q.sub}</div>}
+                  </td>
+                  <td class="px-4 py-3 align-top">
+                    <a href={`/tools/${q.first.slug}/`} class="font-medium text-indigo-600 hover:text-indigo-800">{q.first.nameCN}</a>
+                  </td>
+                  <td class="px-4 py-3 align-top text-gray-600">
+                    {q.alt.map((t, i) => (
+                      <span>
+                        {i > 0 && <span class="text-gray-300">、</span>}
+                        <a href={`/tools/${t.slug}/`} class="hover:text-indigo-600">{t.nameCN}</a>
+                      </span>
+                    ))}
+                    {q.alt.length === 0 && <span class="text-gray-300">—</span>}
+                  </td>
+                  <td class="px-4 py-3 align-top whitespace-nowrap">
+                    <span class={`${pill} ${pm.cls}`}>{pm.label}</span>
+                    <span class="ml-1 text-xs text-gray-400">{q.first.region || '—'}</span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {/* 02 逐个说清楚 */}
+    <section class="mb-10">
+      <div class="flex items-center gap-2 mb-4 flex-wrap">
+        <span class="text-xl">🧰</span>
+        <h2 class="text-xl font-bold text-gray-900">逐个说清楚：为什么是它</h2>
+      </div>
+      <div class="space-y-4">
+        {pickRows.map(({ tool, fit, why, note }) => {
+          const pm = PRICING_META[tool.pricing] || { label: tool.pricing, cls: 'bg-gray-50 text-gray-600 border-gray-200' };
+          return (
+            <div class="bg-white rounded-xl border border-gray-100 p-5 hover:border-indigo-200 transition-colors">
+              <div class="flex items-start gap-4">
+                <ToolLogo tool={tool} size="md" />
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <a href={`/tools/${tool.slug}/`} class="font-semibold text-gray-900 hover:text-indigo-600 transition-colors">{tool.nameCN}</a>
+                    <span class="text-xs text-gray-400">{tool.name}</span>
+                    <span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-600 border border-indigo-100">{fit}</span>
+                  </div>
+                  <p class="text-sm text-gray-600 leading-relaxed mt-2">{why}</p>
+                  {note && <p class="text-xs text-gray-400 leading-relaxed mt-2">注意：{note}</p>}
+                  <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                    <span class={`${pill} font-medium ${pm.cls}`}>{pm.label}</span>
+                    <span class="inline-block px-2 py-0.5 rounded-full text-xs text-gray-500 bg-gray-50 border border-gray-200">{REGION_LABEL[tool.region] || tool.region || '地区待补充'}</span>
+                    {tool.tags.slice(0, 3).map((tag) => (
+                      <span class="inline-block px-2 py-0.5 rounded-full text-xs text-indigo-600 bg-indigo-50 border border-indigo-100">{tag}</span>
+                    ))}
+                    <a href={`/tools/${tool.slug}/`} class="ml-auto text-xs text-indigo-600 hover:text-indigo-800 whitespace-nowrap">看详情 →</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
+    {/* 03 流水线 */}
+    {stepRows.length > 0 && (
+      <section class="mb-10">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="text-xl">🧭</span>
+          <h2 class="text-xl font-bold text-gray-900">一条流水线：把工具串成一个流程</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {stepRows.map((s) => (
+            <div class="bg-white rounded-xl border border-gray-100 p-4">
+              <div class="text-[11px] font-semibold text-indigo-500 tracking-wide mb-1">{s.k}</div>
+              <h3 class="font-bold text-gray-900 text-sm mb-1">{s.title}</h3>
+              <p class="text-xs text-gray-500 leading-relaxed">{s.desc}</p>
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                {s.tools.map((t) => (
+                  <a href={`/tools/${t.slug}/`} class="inline-block px-2 py-0.5 rounded-full text-xs text-indigo-600 bg-indigo-50 border border-indigo-100 hover:bg-indigo-100">{t.nameCN}</a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {/* 04 常见问题 */}
+    {scene.faq.length > 0 && (
+      <section class="mb-10">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="text-xl">❓</span>
+          <h2 class="text-xl font-bold text-gray-900">常见问题</h2>
+        </div>
+        <div class="space-y-2">
+          {scene.faq.map((f) => (
+            <details class="bg-white rounded-xl border border-gray-100 p-4">
+              <summary class="text-sm font-semibold text-gray-800 cursor-pointer">{f.q}</summary>
+              <p class="text-sm text-gray-600 leading-relaxed mt-2">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {/* 05 相关场景 */}
+    {relatedScenes.length > 0 && (
+      <section class="mb-10">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="text-xl">🧩</span>
+          <h2 class="text-xl font-bold text-gray-900">相关场景</h2>
+          <a href="/scenes/" class="ml-auto text-xs text-indigo-600 hover:text-indigo-800">全部场景 →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {relatedScenes.map((r) => (
+            <a href={`/scenes/${r.id}/`} class="bg-white rounded-xl border border-gray-100 p-4 hover:border-indigo-300 hover:shadow-md transition-all group">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xl">{r.emoji}</span>
+                <span class="font-semibold text-gray-900 text-sm group-hover:text-indigo-600 transition-colors">{r.label}</span>
+              </div>
+              <p class="text-xs text-gray-500 leading-relaxed">{r.tagline}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <p class="mt-10 text-xs text-gray-400 leading-relaxed">
+      推荐基于站内信息（价格、平台、地区）与编辑判断，不含付费位，也不影响任何工具是否被收录；信息以各工具官网为准 · 最近核对 {scene.reviewed_at}。<br>
+      发现错误？<a href="mailto:hi@tagindex.cn" class="text-indigo-500 hover:text-indigo-700">hi@tagindex.cn</a> · 想加入这个场景？<a href="/submit" class="text-indigo-500 hover:text-indigo-700">提交收录（免费）</a>
+    </p>
+  </div>
+</BaseLayout>

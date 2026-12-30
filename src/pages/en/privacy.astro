@@ -1,0 +1,43 @@
+---
+import EnLayout from '../../layouts/EnLayout.astro';
+---
+
+<EnLayout title="Privacy" description="How TagIndex handles information you submit: what we collect, why, and how to ask us to remove it.">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">Privacy</h1>
+    <div class="space-y-6 text-gray-600 leading-relaxed text-sm">
+      <p>TagIndex is a read-only directory: you do not need an account, and reading the site does not require any personal information. This page explains what happens when you submit a tool or contact us.</p>
+
+      <div class="bg-white rounded-xl border border-gray-100 p-5">
+        <h2 class="font-bold text-gray-800 mb-2 text-base">When you submit a tool</h2>
+        <ul class="space-y-2 list-disc pl-5">
+          <li>We store the form fields you fill in (tool name, URL, one-line description, category, pricing, region, platforms, contact email, contact name, notes, submission type), plus the time, your IP address and the language used for our reply.</li>
+          <li>We use the email address only to acknowledge your submission and send the review outcome. We use the IP address for basic rate limiting and to pick the reply language.</li>
+          <li>We do not sell or share submission data with third parties, and we do not send marketing email.</li>
+          <li>The submission is visible to our editors to review the listing. If your tool is listed, the public page shows only the directory fields (name, URL, description, category, pricing, region, platforms, model, tags, features, listing date) — never your email or contact name.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-100 p-5">
+        <h2 class="font-bold text-gray-800 mb-2 text-base">Cookies, analytics and logging</h2>
+        <ul class="space-y-2 list-disc pl-5">
+          <li>We do not set advertising or tracking cookies. Your browser's local storage keeps interface preferences only (light/dark theme and language choice).</li>
+          <li>We use basic traffic statistics to understand which pages are useful; server logs may contain IP addresses and user-agent strings for security and abuse prevention.</li>
+          <li>Our language auto-switch runs on our own server: your IP address is checked against a bundled list of China IPv4 ranges to choose Chinese or English. It is not sent to any third-party service and not written to a log by that check.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-100 p-5">
+        <h2 class="font-bold text-gray-800 mb-2 text-base">Outbound links</h2>
+        <p>Links to tools go directly to their official websites. Once you leave TagIndex, the privacy policy of that site applies.</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-100 p-5">
+        <h2 class="font-bold text-gray-800 mb-2 text-base">Your requests</h2>
+        <p>To access, correct or delete a submission you sent us, email <a href="mailto:hi@tagindex.cn" class="text-indigo-600 hover:text-indigo-800">hi@tagindex.cn</a> with the email address you used. We will handle it within a reasonable time. This policy may be updated; the latest version is always on this page.</p>
+      </div>
+
+      <p class="text-xs text-gray-400">Last updated: December 2026 · <a href="/privacy/" class="text-indigo-500 hover:text-indigo-700">中文版</a></p>
+    </div>
+  </div>
+</EnLayout>

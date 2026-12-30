@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+.cache/
+*.log
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store
+*.local
+
+# 本地/内部文件（线上真实数据与部署凭据不进仓库）
+logs/
+*.enc
+*.secrets*
+deploy/.env*

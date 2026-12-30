@@ -1,0 +1,239 @@
+---
+import EnLayout from '../../../layouts/EnLayout.astro';
+import ToolLogo from '../../../components/ToolLogo.astro';
+import { TOOLS } from '../../../lib/tools';
+import { relatedTools, toolFaq, buildPairs, shouldHaveAlternatives } from '../../../lib/content';
+import {
+  categoryEn, descEn, toolName, pricingEn, skillsEn, modelEn, tagEn, platformsEn, platformsEn as platsEn,
+  regionEn, skillEn, toolFaqEn, audienceTextEn, pricingSentenceEn, regionSentenceEn,
+} from '../../../lib/en';
+import { tagSlug, abs, breadcrumbSchema, faqSchema } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return TOOLS.map((t) => ({ params: { slug: t.slug } }));
+}
+
+const { slug } = Astro.params;
+const tool = TOOLS.find((t) => t.slug === slug);
+if (!tool) return Astro.redirect('/en/');
+
+const name = toolName(tool);
+const category = categoryEn(tool.category);
+const related = relatedTools(TOOLS, tool, 3);
+const faqs = toolFaqEn(tool, related);
+const hasAlternatives = shouldHaveAlternatives(TOOLS, tool);
+const pricing = pricingEn(tool.pricing);
+const skills = skillsEn(tool);
+const platforms = platformsEn(tool);
+const model = modelEn(tool);
+const desc = descEn(tool);
+
+const pairSlugs = new Set(buildPairs(TOOLS).map((p) => p.slug));
+function pairLink(x: (typeof TOOLS)[number], y: (typeof TOOLS)[number]): string | null {
+  const ab = `${x.slug}-vs-${y.slug}`;
+  const ba = `${y.slug}-vs-${x.slug}`;
+  if (pairSlugs.has(ab)) return `/en/compare/${ab}/`;
+  if (pairSlugs.has(ba)) return `/en/compare/${ba}/`;
+  return null;
+}
+
+const seoTitle = `${name} — pricing, features & alternatives`;
+const seoDescription = `${desc} Pricing type: ${pricing.label}; platforms: ${platforms.join(', ') || 'n/a'}; region: ${regionEn(tool.region)}.`;
+
+const schemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name,
+    alternateName: tool.nameCN,
+    description: desc,
+    url: abs(`/en/tools/${tool.slug}/`),
+    applicationCategory: category?.enName || tool.category,
+    operatingSystem: platforms.join(', '),
+    inLanguage: 'en',
+    ...(tool.added ? { datePublished: tool.added, dateModified: tool.added } : {}),
+  },
+  breadcrumbSchema([
+    { name: 'Home', path: '/en/' },
+    ...(category ? [{ name: category.enName, path: `/en/categories/${category.id}/` }] : []),
+    { name, path: `/en/tools/${tool.slug}/` },
+  ]),
+  faqSchema(faqs),
+];
+---
+
+<EnLayout title={seoTitle} description={seoDescription} schemas={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-6">
+      <a href="/en/" class="hover:text-indigo-600">Home</a>
+      <span class="mx-2">/</span>
+      {category && (
+        <><a href={`/en/categories/${tool.category}/`} class="hover:text-indigo-600">{category.enName}</a><span class="mx-2">/</span></>
+      )}
+      <span class="text-gray-600">{name}</span>
+    </nav>
+
+    <div class="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
+        <div class="flex items-center gap-4">
+          <ToolLogo tool={tool} size="lg" />
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">{name}</h1>
+            <p class="text-sm text-gray-400">{tool.nameCN !== name ? tool.nameCN : category?.enName}</p>
+          </div>
+        </div>
+        <a href={tool.url} target="_blank" rel="noopener noreferrer nofollow" class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition-colors text-sm self-start">Visit website →</a>
+      </div>
+
+      <p class="text-gray-600 leading-relaxed mb-4">{desc}</p>
+      {tool.added && <div class="text-xs text-gray-400 mb-4">Listed on {tool.added} · Details follow the official site</div>}
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">Pricing</div>
+          <div class={`inline-block px-2 py-0.5 rounded-full text-xs font-medium border ${pricing.cls}`}>{pricing.label}</div>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">Region</div>
+          <div class="text-sm font-medium text-gray-700">{regionEn(tool.region)}</div>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">Platforms</div>
+          <div class="text-sm font-medium text-gray-700">{platforms.join(' · ') || 'n/a'}</div>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-xs text-gray-400 mb-1">Model</div>
+          <div class="text-sm font-medium text-gray-700">{model || '—'}</div>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <div class="text-xs text-gray-400 mb-2">Tags</div>
+        <div class="flex flex-wrap gap-2">
+          {tool.tags.map((tag) => <a href={`/en/tags/${tagSlug(tag)}/`} class="tag-pill">{tagEn(tag)}</a>)}
+        </div>
+      </div>
+
+      {skills.length > 0 && (
+        <div>
+          <div class="text-xs text-gray-400 mb-2">Key features</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {skills.map((f) => (
+              <div class="flex items-start gap-2 text-sm text-gray-700"><span class="text-green-500">✓</span>{f}</div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    <article class="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 mb-6 space-y-6">
+      <section>
+        <h2 class="text-lg font-bold text-gray-900 mb-2">What is {name}?</h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          {name}{tool.nameCN !== name ? ` (${tool.nameCN})` : ''} is {category ? `a ${category.enName}` : 'an AI'} tool: {desc}
+          {model ? ` Its model is listed as "${model}".` : ''} {audienceTextEn(tool)}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-gray-900 mb-2">Does {name} cost money?</h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          {name} {pricingSentenceEn(tool.pricing)}
+          {tool.pricing === '免费试用' ? ' We suggest trying your own real task on the free tier first and checking quota usage before paying.' : ''}
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-bold text-gray-900 mb-2">Who is {name} for? Can I use it from China?</h2>
+        <ul class="space-y-2 text-sm text-gray-600 leading-relaxed">
+          <li>· Difficulty: listed as "{skillEn(tool.skill_level)}"{tool.skill_level === '零门槛' ? ' — no technical background needed, just open it in the browser.' : ' — get familiar with the official examples first.'}</li>
+          <li>· Region: {name} {regionSentenceEn(tool.region)}</li>
+          <li>· Platforms: {platforms.join(', ') || 'n/a'}{platforms.includes('API') ? ' — an API is available for your own systems or workflows.' : '.'}</li>
+          <li>· Typical uses: {(tool.tags || []).slice(0, 4).map(tagEn).join(', ')}{skills.length ? `; key features include ${skills.slice(0, 4).join('; ')}.` : '.'}</li>
+        </ul>
+      </section>
+
+      {related.length > 0 && (
+        <section>
+          <h2 class="text-lg font-bold text-gray-900 mb-2">Alternatives to {name}</h2>
+          <p class="text-sm text-gray-600 leading-relaxed mb-3">
+            If {name}'s pricing, region or platforms don't fit, compare these tools from the same {category ? category.enName : 'category'} group.
+            {hasAlternatives && (
+              <> See the full list on <a href={`/en/alternatives/${tool.slug}/`} class="text-indigo-600 hover:text-indigo-800">{name} alternatives →</a></>
+            )}
+          </p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-left text-gray-400 border-b border-gray-100 text-xs">
+                  <th class="pb-2 pr-3 font-medium">Tool</th>
+                  <th class="pb-2 pr-3 font-medium">Pricing</th>
+                  <th class="pb-2 pr-3 font-medium">Region</th>
+                  <th class="pb-2 pr-3 font-medium">Platforms</th>
+                  <th class="pb-2 font-medium">Difficulty</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-50">
+                {related.map((r) => (
+                  <tr>
+                    <td class="py-2 pr-3">
+                      <a href={`/en/tools/${r.slug}/`} class="text-indigo-600 hover:text-indigo-800 font-medium inline-flex items-center gap-1.5 align-middle"><ToolLogo tool={r} size="xs" />{toolName(r)}</a>
+                    </td>
+                    <td class="py-2 pr-3 text-gray-600">{pricingEn(r.pricing).label}</td>
+                    <td class="py-2 pr-3 text-gray-600">{regionEn(r.region)}</td>
+                    <td class="py-2 pr-3 text-gray-600">{platsEn(r).join(' / ')}</td>
+                    <td class="py-2 text-gray-600">{skillEn(r.skill_level)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-gray-400 mt-3">
+            For a closer look:
+            {related.map((r) => ({ r, link: pairLink(tool, r) })).filter((x) => x.link).slice(0, 2).map((x, i) => (
+              <>{i > 0 && ', '}<a href={x.link!} class="text-indigo-500">{name} vs {toolName(x.r)}</a></>
+            ))}
+            {' '}comparison pages, or browse the <a href="/en/compare/" class="text-indigo-500">compare directory</a>.
+          </p>
+        </section>
+      )}
+
+      <section>
+        <h2 class="text-lg font-bold text-gray-900 mb-3">FAQ about {name}</h2>
+        <dl class="space-y-3">
+          {faqs.map((f) => (
+            <div>
+              <dt class="text-sm font-semibold text-gray-800 mb-1">{f.q}</dt>
+              <dd class="text-sm text-gray-600 leading-relaxed">{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </article>
+
+    {related.length > 0 && (
+      <section>
+        <h2 class="text-lg font-bold text-gray-900 mb-4">Similar tools</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {related.map((t) => (
+            <a href={`/en/tools/${t.slug}/`} class="tool-card bg-white rounded-xl border border-gray-100 p-4 hover:border-indigo-200 block">
+              <div class="flex items-center gap-3 mb-2">
+                <ToolLogo tool={t} size="md" />
+                <div>
+                  <div class="font-semibold text-sm text-gray-900">{toolName(t)}</div>
+                  <div class="text-xs text-gray-400">{pricingEn(t.pricing).label}</div>
+                </div>
+              </div>
+              <p class="text-xs text-gray-500 line-clamp-2">{descEn(t)}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <p class="text-xs text-gray-400 leading-relaxed mt-6">
+      Listing information is free and public, with no paid placement or affiliate links. Pricing and features may change; check the
+      <a href={tool.url} target="_blank" rel="noopener noreferrer nofollow" class="text-indigo-500"> official website</a>. Spotted an error? Email hi@tagindex.cn.
+    </p>
+  </div>
+</EnLayout>

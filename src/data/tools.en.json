@@ -1,0 +1,11 @@
+{
+ "sample-writer": "Sample tool: 示例工具：帮你写文案、改写和润色的写作助手（本仓库仅放示例数据，线上真实数据不公开）。",
+ "sample-slides": "Sample tool: 示例工具：输入主题自动生成演示文稿，可在线编辑后导出。",
+ "sample-image": "Sample tool: 示例工具：文生图与图片编辑，适合做海报、插画和概念图。",
+ "sample-code": "Sample tool: 示例工具：在编辑器里补全代码、解释代码和生成单元测试。",
+ "sample-voice": "Sample tool: 示例工具：开源语音合成，把文字转成自然配音，可自部署。",
+ "sample-analyst": "Sample tool: 示例工具：上传表格用自然语言提问，自动生成图表和结论。",
+ "sample-chat": "Sample tool: 示例工具：通用对话助手，支持长文档问答与联网检索。",
+ "sample-market": "Sample tool: 示例工具：生成投放文案、SEO 标题与落地页文案。",
+ "sample-tutor": "Sample tool: 示例工具：拍照搜题与分步讲解，适合中小学课后练习。"
+}

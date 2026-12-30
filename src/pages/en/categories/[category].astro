@@ -1,0 +1,44 @@
+---
+import EnLayout from '../../../layouts/EnLayout.astro';
+import ToolLogo from '../../../components/ToolLogo.astro';
+import { TOOLS, byAddedDesc } from '../../../lib/tools';
+import { CATEGORIES_EN, descEn, toolName, pricingEn, regionEn } from '../../../lib/en';
+import { breadcrumbSchema, itemListSchema } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return CATEGORIES_EN.map((category) => ({ params: { category: category.id }, props: { category } }));
+}
+
+const { category } = Astro.props;
+const tools = TOOLS.filter((t) => t.category === category.id).sort(byAddedDesc);
+const schemas = [
+  breadcrumbSchema([{ name: 'Home', path: '/en/' }, { name: 'Categories', path: '/en/categories/' }, { name: category.enName, path: `/en/categories/${category.id}/` }]),
+  itemListSchema(category.enName, tools.slice(0, 100).map((t) => ({ name: toolName(t), path: `/en/tools/${t.slug}/` }))),
+];
+---
+
+<EnLayout title={`${category.enName} — AI tools (${tools.length})`} description={`${category.enDescription}: ${tools.length} AI tools in the ${category.enName} category on TagIndex, with pricing, region and platforms.`} schemas={schemas}>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/en/" class="hover:text-indigo-600">Home</a><span class="mx-2">/</span>
+      <a href="/en/categories/" class="hover:text-indigo-600">Categories</a><span class="mx-2">/</span>
+      <span class="text-gray-600">{category.enName}</span>
+    </nav>
+    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">{category.icon} {category.enName} <span class="text-base font-normal text-gray-400 ml-1">{tools.length} tools</span></h1>
+    <p class="text-gray-600 leading-relaxed mb-6">{category.enDescription}</p>
+    <div class="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-50 mb-6">
+      {tools.map((t) => (
+        <a href={`/en/tools/${t.slug}/`} class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
+          <ToolLogo tool={t} size="sm" class="!w-7 !h-7 !text-lg" />
+          <div class="flex-1 min-w-0">
+            <span class="text-sm font-medium text-gray-900">{toolName(t)}</span>
+            <p class="text-xs text-gray-500 truncate">{descEn(t)}</p>
+          </div>
+          <span class={`hidden sm:inline-block px-2 py-0.5 rounded-full text-xs border flex-shrink-0 ${pricingEn(t.pricing).cls}`}>{pricingEn(t.pricing).label}</span>
+          <span class="text-xs text-gray-400 hidden sm:inline flex-shrink-0">{t.region === '国内' ? 'China' : t.region === '海外' ? 'Global' : '—'}</span>
+        </a>
+      ))}
+    </div>
+    <p class="text-xs text-gray-400">Other categories: {CATEGORIES_EN.filter((c) => c.id !== category.id).map((c) => <span><a href={`/en/categories/${c.id}/`} class="text-indigo-500 hover:text-indigo-700">{c.enName}</a>　</span>)}</p>
+  </div>
+</EnLayout>

@@ -1,0 +1,176 @@
+---
+import EnLayout from '../../layouts/EnLayout.astro';
+import HomeSearch from '../../components/HomeSearch.astro';
+import '../../styles/home.css';
+import { TOOLS, byAddedDesc } from '../../lib/tools';
+import { SCENES, sceneStats } from '../../lib/scenes';
+import { breadcrumbSchema, itemListSchema, tagSlug } from '../../lib/site';
+import toolsEnJson from '../../data/tools.en.json';
+import tagsEnJson from '../../data/tags.en.json';
+import scenesEnJson from '../../data/scenes.en.json';
+
+const toolsEn = toolsEnJson as Record<string, string>;
+const tagsEn = tagsEnJson as Record<string, string>;
+const scenesEn = scenesEnJson as Record<string, string>;
+
+const roles = SCENES.filter((s) => s.type === 'role');
+const tasks = SCENES.filter((s) => s.type === 'task');
+const roleRows = roles.map((s) => ({ id: s.id, label: scenesEn[s.id] || s.id, n: sceneStats(s).total }));
+const taskRows = tasks.map((s) => ({ id: s.id, label: scenesEn[s.id] || s.id, n: sceneStats(s).total }));
+
+// 最新收录：按收录日期倒序取 6 款
+const latest = [...TOOLS].sort(byAddedDesc).slice(0, 6);
+
+// 热门标签：按工具数量取前 18
+const tagCountMap = new Map<string, number>();
+for (const t of TOOLS) for (const tag of t.tags || []) tagCountMap.set(tag, (tagCountMap.get(tag) || 0) + 1);
+const topTags = [...tagCountMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 18);
+
+const PRICE_EN: Record<string, string> = {
+  免费: 'Free',
+  免费试用: 'Free trial',
+  付费: 'Paid',
+  开源: 'Open source',
+  按量计费: 'Pay as you go',
+};
+const PRICE_CLS: Record<string, string> = {
+  免费: 'free',
+  免费试用: 'trial',
+  付费: 'paid',
+  开源: 'open',
+  按量计费: 'usage',
+};
+
+const HOT_SCENES = [
+  { id: 'ppt', label: 'Make slides' },
+  { id: 'paper', label: 'Write a paper' },
+  { id: 'imagegen', label: 'AI images' },
+  { id: 'aicode', label: 'AI coding' },
+  { id: 'shortvideo', label: 'Short video' },
+  { id: 'translate', label: 'Translate' },
+  { id: 'meeting', label: 'Meeting notes' },
+].filter((h) => SCENES.some((s) => s.id === h.id));
+
+const schemas = [
+  itemListSchema(
+    'Newest AI tools on TagIndex',
+    latest.map((t) => ({ name: t.name, path: `/tools/${t.slug}/` })),
+  ),
+  breadcrumbSchema([{ name: 'Home', path: '/en/' }]),
+];
+
+const TITLE = 'AI Tool Finder: Sharp Tools Make Good Work';
+const DESC = `TagIndex is a free AI tool finder: ${TOOLS.length} AI tools organized by ${SCENES.length} use cases, with pricing, region and platform at a glance. China-accessible tools listed first, no paywall.`;
+---
+
+<EnLayout title={TITLE} description={DESC} schemas={schemas} alternate="/">
+  <div class="hv7">
+    <section class="hero">
+      <div class="hero-in">
+        <h1 class="quote">Sharp tools make good work.</h1>
+        <p class="source">— Confucius, The Analects · Wei Ling Gong</p>
+
+        <HomeSearch
+          lang="en"
+          placeholder="Search AI tools, use cases or tags"
+          button="Search"
+          empty="No matching tools. Try another keyword."
+          showDesc={false}
+          action="/en/search/"
+          toolHref="/en/tools/"
+          sceneHref="/en/scenes/"
+          scenesLabel="Use cases"
+        />
+
+        <div class="hot">
+          <span class="hl">Popular</span>
+          {HOT_SCENES.map((h, i) => (
+            <>
+              {i > 0 && <span class="sep">·</span>}
+              <a href={`/en/scenes/${h.id}/`}>{h.label}</a>
+            </>
+          ))}
+          <span class="sep">·</span>
+          <a class="more" href="/en/scenes/">More use cases ›</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="scenes">
+      <div class="sec-head">
+        <div><h2>Browse by use case</h2></div>
+        <a class="sec-link gradlink" href="/en/scenes/">All {SCENES.length} use cases →</a>
+      </div>
+      <div class="dir">
+        <div class="dcol">
+          <div class="dhead"><h3>Who are you?</h3><span>{roles.length} roles</span></div>
+          <ul class="dlist">
+            {roleRows.map((s) => (
+              <li><a href={`/en/scenes/${s.id}/`}><span>{s.label}</span><span class="n">{s.n}</span></a></li>
+            ))}
+          </ul>
+        </div>
+        <div class="dcol">
+          <div class="dhead"><h3>What do you want to do?</h3><span>{tasks.length} tasks</span></div>
+          <ul class="dlist two">
+            {taskRows.map((s) => (
+              <li><a href={`/en/scenes/${s.id}/`}><span>{s.label}</span><span class="n">{s.n}</span></a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="latest">
+      <div class="sec-head">
+        <div><h2>Newest tools</h2></div>
+        <a class="sec-link gradlink" href="/en/tools/">All {TOOLS.length} tools →</a>
+      </div>
+      <div class="tlist">
+        {latest.map((t) => (
+          <a class="trow" href={`/en/tools/${t.slug}/`}>
+            {t.logo ? (
+              <span class="tl has-logo"><img src={t.logo} alt={`${t.name} logo`} width="38" height="38" loading="lazy" decoding="async" /></span>
+            ) : (
+              <span class="tl">{t.icon}</span>
+            )}
+            <span class="tmain">
+              <span class="tname">
+                <b>{t.name}</b>
+                <span class={`pill ${PRICE_CLS[t.pricing] || 'paid'}`}>{PRICE_EN[t.pricing] || t.pricing}</span>
+              </span>
+              <span class="tdesc">{toolsEn[t.slug] || t.description}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="wrap section" id="tags">
+      <div class="sec-head">
+        <div><h2>Popular tags</h2></div>
+        <a class="sec-link gradlink" href="/en/tags/">All {tagCountMap.size} tags →</a>
+      </div>
+      <div class="tcloud">
+        {topTags.map(([tag, count]) => (
+          <a href={`/en/tags/${tagSlug(tag)}/`}>{tagsEn[tag] || tag}<sup>{count}</sup></a>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // First visit without a manual choice: ask the server-side geo endpoint (reads the visitor IP)
+    (function () {
+      let pref = '';
+      try { pref = localStorage.getItem('ti-lang') || ''; } catch (e) {}
+      if (pref) return;
+      fetch('/api/geo.ashx', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.lang === 'zh') location.replace('/' + location.search + location.hash);
+        })
+        .catch(() => {});
+    })();
+  </script>
+</EnLayout>

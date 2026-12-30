@@ -1,0 +1,231 @@
+---
+import EnLayout from '../../layouts/EnLayout.astro';
+import { CATEGORIES_EN } from '../../lib/en';
+import { breadcrumbSchema, faqSchema } from '../../lib/site';
+
+const platforms = ['Web', 'iOS', 'Android', 'Windows', 'macOS', 'Mini program', 'API', 'Browser extension'];
+const pricings = [
+  { v: '免费', l: 'Free' },
+  { v: '免费试用', l: 'Free trial' },
+  { v: '付费', l: 'Paid' },
+  { v: '开源', l: 'Open source' },
+  { v: '按量计费', l: 'Pay as you go' },
+];
+const who = ['Developer', 'Team / company', 'Marketing / PR', 'Other'];
+
+const faqs = [
+  { q: 'Is listing free?', a: 'Yes. Listing on TagIndex is completely free; we do not charge listing or ranking fees, and we do not require a backlink. Reviews usually take up to 5 days and we reply by email.' },
+  { q: 'Which tools do you accept?', a: 'Tools with a working official website, verifiable information, and a clear use case that fits one of our categories. Thin wrapper products and unverifiable products are not listed.' },
+  { q: 'Can I ask for an update to an existing listing?', a: 'Yes — choose "Update an existing listing" at the top of the form and provide the new details; we update the existing entry in place instead of creating a duplicate.' },
+];
+const schemas = [
+  breadcrumbSchema([{ name: 'Home', path: '/en/' }, { name: 'Submit a tool', path: '/en/submit/' }]),
+  faqSchema(faqs),
+];
+---
+
+<EnLayout title="Submit a tool" description="Submit an AI tool to TagIndex — free listing, no fees and no backlink required. Reviews usually take up to 5 days." schemas={schemas}>
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/en/" class="hover:text-indigo-600">Home</a><span class="mx-2">/</span><span class="text-gray-600">Submit a tool</span>
+    </nav>
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-3">Submit a tool</h1>
+    <p class="text-gray-600 leading-relaxed mb-6">Free listing. No fees, no backlink required, no paid ranking. Fill in the form and we will reply by email, usually within 5 days.</p>
+
+    <form id="en-submission" class="bg-white rounded-2xl border border-gray-100 p-6 space-y-5" novalidate>
+      <input type="hidden" name="lang" value="en" />
+      <input type="text" id="f-hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
+
+      <div>
+        <span class="block text-sm font-bold text-gray-700 mb-1.5">Submission type</span>
+        <div class="flex flex-wrap gap-2">
+          <label class="opt-pill"><input type="radio" name="kind" value="new" checked class="accent-indigo-600" />New listing</label>
+          <label class="opt-pill"><input type="radio" name="kind" value="update" class="accent-indigo-600" />Update an existing listing</label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="f-name" class="block text-sm font-bold text-gray-700 mb-1.5">Tool name <span class="text-red-500">*</span></label>
+          <input id="f-name" name="name" type="text" placeholder="e.g. Acme AI Writer" autocomplete="off" class="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+        </div>
+        <div>
+          <label for="f-url" class="block text-sm font-bold text-gray-700 mb-1.5">Website <span class="text-red-500">*</span></label>
+          <input id="f-url" name="url" type="url" placeholder="https://" autocomplete="off" class="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+        </div>
+      </div>
+
+      <div>
+        <label for="f-desc" class="block text-sm font-bold text-gray-700 mb-1.5">One-line description <span class="text-red-500">*</span></label>
+        <input id="f-desc" name="desc" type="text" maxlength="60" placeholder="e.g. Paste one sentence and get a ready-to-publish product description" class="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+        <p class="text-xs text-gray-400 mt-1">Up to 60 characters. This also decides the reply language: write in English and we reply in English.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="f-cat" class="block text-sm font-bold text-gray-700 mb-1.5">Category <span class="text-red-500">*</span></label>
+          <select id="f-cat" name="category" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500">
+            <option value="">Choose…</option>
+            {CATEGORIES_EN.map((c) => <option value={c.name}>{c.enName}</option>)}
+            <option value="不确定">Not sure — let the editors categorize</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-pricing" class="block text-sm font-bold text-gray-700 mb-1.5">Pricing</label>
+          <select id="f-pricing" name="pricing" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500">
+            <option value="">Choose…</option>
+            {pricings.map((p) => <option value={p.v}>{p.l}</option>)}
+          </select>
+        </div>
+        <div>
+          <label for="f-region" class="block text-sm font-bold text-gray-700 mb-1.5">Region</label>
+          <select id="f-region" name="region" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500">
+            <option value="">Choose…</option>
+            <option value="海外">Global / overseas</option>
+            <option value="国内">China</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-sm font-bold text-gray-700 mb-1.5">Platforms <span class="font-normal text-gray-400">(multiple)</span></span>
+        <div id="f-platforms" class="flex flex-wrap gap-2">
+          {platforms.map((p) => (
+            <label class="opt-pill">
+              <input type="checkbox" name="platform" value={p} class="accent-indigo-600" />{p}
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="f-email" class="block text-sm font-bold text-gray-700 mb-1.5">Contact email <span class="text-red-500">*</span></label>
+          <input id="f-email" name="email" type="email" placeholder="Where we send the review result" autocomplete="email" class="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+        </div>
+        <div>
+          <label for="f-contact" class="block text-sm font-bold text-gray-700 mb-1.5">Your name <span class="font-normal text-gray-400">(optional)</span></label>
+          <input id="f-contact" name="contact" type="text" maxlength="20" placeholder="e.g. Alex" autocomplete="name" class="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-sm font-bold text-gray-700 mb-1.5">You are</span>
+        <div class="flex flex-wrap gap-2">
+          {who.map((r) => (
+            <label class="opt-pill">
+              <input type="radio" name="who" value={r} class="accent-indigo-600" />{r}
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label for="f-note" class="block text-sm font-bold text-gray-700 mb-1.5">Notes <span class="font-normal text-gray-400">(optional: free quota, beta access, etc.)</span></label>
+        <textarea id="f-note" name="note" rows="3" placeholder="e.g. 20 free generations for new users; English UI available" class="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"></textarea>
+      </div>
+
+      <div id="en-form-error" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+      <div id="en-form-ok" class="hidden text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl px-3.5 py-2.5"></div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="en-submit-btn" type="submit" class="inline-flex items-center justify-center px-6 py-3 rounded-xl text-white font-medium text-sm" style="background:linear-gradient(135deg,#6366f1,#06b6d4)">Submit</button>
+        <span id="en-submit-hint" class="text-xs text-gray-400">We reply to your email within about 5 days.</span>
+      </div>
+      <p class="text-xs text-gray-400 leading-relaxed">
+        By submitting you confirm the information is accurate. We use it per our <a href="/en/privacy/" class="text-indigo-600 hover:underline">privacy policy</a> and listing standards. Listing is free — no fees and no backlink required.
+      </p>
+    </form>
+
+    <section class="bg-white rounded-2xl border border-gray-100 p-6 mt-6">
+      <h2 class="text-lg font-bold text-gray-900 mb-4">FAQ</h2>
+      <dl class="space-y-4">
+        {faqs.map((f) => (
+          <div>
+            <dt class="text-sm font-semibold text-gray-800 mb-1">{f.q}</dt>
+            <dd class="text-sm text-gray-600 leading-relaxed">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</EnLayout>
+
+<script>
+  const form = document.getElementById('en-submission') as HTMLFormElement | null;
+  const errBox = document.getElementById('en-form-error')!;
+  const okBox = document.getElementById('en-form-ok')!;
+  const btn = document.getElementById('en-submit-btn') as HTMLButtonElement | null;
+  const hint = document.getElementById('en-submit-hint')!;
+
+  const val = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null)?.value.trim() || '';
+  const normalizeUrl = (u: string) => (!u ? '' : /^https?:\/\//i.test(u) ? u : 'https://' + u.replace(/^\/+/, ''));
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errBox.classList.add('hidden');
+    okBox.classList.add('hidden');
+    const name = val('f-name');
+    const url = val('f-url');
+    const desc = val('f-desc');
+    const cat = val('f-cat');
+    const email = val('f-email');
+    let err = '';
+    if (!name) err = 'Please enter the tool name.';
+    else if (!url) err = 'Please enter the website address.';
+    else if (!/^[^\s]+\.[^\s]{2,}$/.test(url.replace(/^https?:\/\//i, '').split('/')[0])) err = 'The website address does not look like a valid URL (e.g. https://example.com).';
+    else if (!desc) err = 'Please add a one-line description.';
+    else if (desc.length > 60) err = 'Please keep the one-line description within 60 characters.';
+    else if (!cat) err = 'Please choose a category.';
+    else if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err = 'Please enter a valid contact email.';
+    if (err) {
+      errBox.textContent = err;
+      errBox.classList.remove('hidden');
+      errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const p = new URLSearchParams();
+    const kindEl = form.querySelector('input[name="kind"]:checked') as HTMLInputElement | null;
+    const whoEl = form.querySelector('input[name="who"]:checked') as HTMLInputElement | null;
+    const platforms = Array.from(form.querySelectorAll('#f-platforms input:checked') as NodeListOf<HTMLInputElement>).map((i) => i.value);
+    p.set('kind', kindEl ? kindEl.value : 'new');
+    p.set('name', name);
+    p.set('url', normalizeUrl(url));
+    p.set('desc', desc);
+    p.set('category', cat);
+    p.set('pricing', val('f-pricing'));
+    p.set('region', val('f-region'));
+    p.set('platform', platforms.join(','));
+    p.set('email', email);
+    p.set('contact', val('f-contact'));
+    p.set('who', whoEl ? whoEl.value : '');
+    p.set('note', val('f-note'));
+    p.set('hp', val('f-hp'));
+    p.set('lang', 'en');
+
+    btn?.setAttribute('disabled', 'disabled');
+    if (btn) btn.textContent = 'Submitting…';
+    let data: { ok?: boolean; id?: string; ack?: boolean; error?: string } | null = null;
+    try {
+      const res = await fetch('/api/submit.ashx', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: p.toString(),
+      });
+      if ((res.headers.get('content-type') || '').includes('application/json')) data = await res.json();
+    } catch { data = null; }
+    btn?.removeAttribute('disabled');
+    if (btn) btn.textContent = 'Submit';
+    if (data && data.ok) {
+      form.reset();
+      okBox.textContent = `Received (ID ${data.id || '—'}). ` + (data.ack ? 'A confirmation email is on its way to your inbox.' : 'We could not send the confirmation email, but your submission was saved.') + ' We will email you the outcome, usually within 5 days.';
+      okBox.classList.remove('hidden');
+      okBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      hint.textContent = 'Submitted.';
+    } else {
+      errBox.textContent = (data && data.error) || 'Submission failed. Please try again, or email hi@tagindex.cn.';
+      errBox.classList.remove('hidden');
+      errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+</script>

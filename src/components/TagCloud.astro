@@ -1,0 +1,62 @@
+---
+import type { ToolItem } from './ToolCard.astro';
+
+interface Props {
+  tools: ToolItem[];
+  activeTags?: string[];
+  dimension?: string;
+}
+
+const { tools, activeTags = [], dimension } = Astro.props;
+
+// ASCII-safe slug for tags: English tags stay as-is, Chinese tags hash to short code
+function tagSlug(tag: string): string {
+  // If already ASCII, use as-is
+  if (/^[a-zA-Z0-9_-]+$/.test(tag)) return tag.toLowerCase();
+  // Chinese/etc: use simple hash
+  let hash = 0;
+  for (let i = 0; i < tag.length; i++) {
+    hash = ((hash << 5) - hash) + tag.charCodeAt(i);
+    hash |= 0;
+  }
+  return 't' + Math.abs(hash).toString(36);
+}
+
+const tagCountMap = new Map<string, number>();
+for (const tool of tools) {
+  for (const tag of tool.tags) {
+    tagCountMap.set(tag, (tagCountMap.get(tag) || 0) + 1);
+  }
+}
+
+const sortedTags = [...tagCountMap.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 30);
+
+const maxCount = sortedTags[0]?.[1] || 1;
+---
+
+<div class="space-y-4">
+  <h3 class="text-sm font-semibold text-gray-700">🏷️ {dimension || '热门标签'}</h3>
+  <div class="flex flex-wrap gap-2">
+    {sortedTags.map(([tag, count]) => {
+      const isActive = activeTags.includes(tag);
+      const sizeScale = 0.7 + (count / maxCount) * 0.5;
+      return (
+        <a
+          href={`/tags/${tagSlug(tag)}`}
+          class={`tag-pill ${isActive ? 'active' : ''}`}
+          style={`font-size: ${sizeScale}rem;`}
+        >
+          {tag}
+          <span class="ml-1 text-xs opacity-60">{count}</span>
+        </a>
+      );
+    })}
+  </div>
+  {sortedTags.length >= 30 && (
+    <a href="/tags" class="text-xs text-indigo-500 hover:text-indigo-700 inline-block mt-1">
+      查看全部标签 →
+    </a>
+  )}
+</div>

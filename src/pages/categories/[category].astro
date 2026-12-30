@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import TagCloud from '../../components/TagCloud.astro';
+import { TOOLS, byAddedDesc } from '../../lib/tools';
+import { CATEGORIES, buildPairs } from '../../lib/content';
+import { breadcrumbSchema, itemListSchema, faqSchema } from '../../lib/site';
+
+export function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { category: c.id } }));
+}
+
+const { category } = Astro.params;
+const cat = CATEGORIES.find((c) => c.id === category);
+
+if (!cat) {
+  return Astro.redirect('/categories');
+}
+
+const list = TOOLS.filter((t) => t.category === cat.id).sort(byAddedDesc);
+const freeCount = list.filter((t) => ['免费', '免费试用', '开源'].includes(t.pricing)).length;
+const domesticCount = list.filter((t) => t.region === '国内').length;
+const overseasCount = list.length - domesticCount;
+
+const pairs = buildPairs(TOOLS).filter((p) => p.category?.id === cat.id).slice(0, 6);
+
+const title = `${cat.name}工具推荐：${list.length} 款 AI 产品对比（价格、平台、地区）`;
+const description = `${cat.description}。TagIndex 收录 ${list.length} 款${cat.name}工具，其中免费/试用 ${freeCount} 款、国内直连 ${domesticCount} 款，逐款标注价格类型与支持平台。`;
+
+const faqs = [
+  {
+    q: `${cat.name}工具有免费的吗？`,
+    a: `本站收录的 ${list.length} 款${cat.name}工具中，标注为免费、免费试用或开源的共 ${freeCount} 款。免费额度的大小与是否长期开放以各工具官网为准。`,
+  },
+  {
+    q: `第一次用${cat.name}工具，应该先试哪一款？`,
+    a: `可以先从免费、免费试用或开源的 ${freeCount} 款里挑 2—3 款，各跑一遍自己的真实任务再决定；需要对比差别时，看本页底部的热门对比或「工具对比」栏目。`,
+  },
+  {
+    q: `这些${cat.name}工具在国内可以直接使用吗？`,
+    a: `本站标注为「国内」的服务共 ${domesticCount} 款，通常可直接访问；其余为海外服务，访问时可能需要合规的网络环境，具体以官网为准。`,
+  },
+];
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '全部分类', path: '/categories' },
+    { name: cat.name, path: `/categories/${cat.id}` },
+  ]),
+  itemListSchema(
+    `${cat.name}工具`,
+    list.map((t) => ({ name: t.nameCN, path: `/tools/${t.slug}` }))
+  ),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a><span class="mx-2">/</span>
+      <a href="/categories" class="hover:text-indigo-600">全部分类</a><span class="mx-2">/</span>
+      <span class="text-gray-600">{cat.name}</span>
+    </nav>
+
+    <div class="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 mb-6">
+      <div class="flex items-center gap-4 mb-4">
+        <span class="text-5xl">{cat.icon}</span>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">{cat.name}工具</h1>
+          <p class="text-gray-500">{cat.description}</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 max-w-2xl">
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-lg font-bold text-gray-800">{list.length}</div>
+          <div class="text-xs text-gray-400">收录工具</div>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-lg font-bold text-green-600">{freeCount}</div>
+          <div class="text-xs text-gray-400">免费/试用/开源</div>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-lg font-bold text-indigo-600">{domesticCount}</div>
+          <div class="text-xs text-gray-400">国内可用</div>
+        </div>
+        <div class="bg-gray-50 rounded-lg p-3">
+          <div class="text-lg font-bold text-cyan-600">{overseasCount}</div>
+          <div class="text-xs text-gray-400">海外服务</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 text-xs">
+        <a href="/free" class="tag-pill">🆓 全部免费工具</a>
+        <a href="/tools" class="tag-pill">📚 全部工具索引</a>
+        <a href="/compare" class="tag-pill">⚖️ 工具对比</a>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 p-5 mb-8">
+      <TagCloud tools={list} dimension={`${cat.name}标签分布`} />
+    </div>
+
+    {list.length > 0 ? (
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {list.map((tool) => (
+          <ToolCard tool={tool} />
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-16 text-gray-400">
+        <div class="text-4xl mb-4">📂</div>
+        <p>该分类暂无工具</p>
+        <a href="/" class="text-indigo-500 hover:text-indigo-700 mt-2 inline-block">返回首页 →</a>
+      </div>
+    )}
+
+    {pairs.length > 0 && (
+      <section class="mt-10">
+        <h2 class="text-lg font-bold text-gray-900 mb-3">{cat.name}热门对比</h2>
+        <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {pairs.map((p) => (
+            <a href={`/compare/${p.slug}`} class="bg-white rounded-xl border border-gray-100 px-4 py-3 text-sm text-gray-700 hover:border-indigo-200">
+              {p.a.nameCN} vs {p.b.nameCN}
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="mt-10 bg-white rounded-2xl border border-gray-100 p-6">
+      <h2 class="text-lg font-bold text-gray-800 mb-4">❓ 关于{cat.name}工具的常见问题</h2>
+      <dl class="space-y-4">
+        {faqs.map((f) => (
+          <div>
+            <dt class="text-sm font-semibold text-gray-800 mb-1">{f.q}</dt>
+            <dd class="text-sm text-gray-600 leading-relaxed">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+
+</BaseLayout>

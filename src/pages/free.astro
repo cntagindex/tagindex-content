@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLogo from '../components/ToolLogo.astro';
+import { TOOLS, isFreeish, byAddedDesc } from '../lib/tools';
+import { CATEGORIES } from '../lib/content';
+import { PRICING_META, REGION_LABEL, abs, breadcrumbSchema, itemListSchema, faqSchema, tagSlug } from '../lib/site';
+
+// 免费 / 免费试用 / 开源 —— 站内「不花钱就能用」的全部工具
+const freeTools = TOOLS.filter(isFreeish);
+const byCategory = CATEGORIES.map((cat) => ({
+  cat,
+  tools: freeTools.filter((t) => t.category === cat.id).sort(byAddedDesc),
+})).filter((g) => g.tools.length > 0);
+
+const pureFree = freeTools.filter((t) => t.pricing === '免费').length;
+const trial = freeTools.filter((t) => t.pricing === '免费试用').length;
+const openSrc = freeTools.filter((t) => t.pricing === '开源').length;
+
+const title = `免费 AI 工具大全：${freeTools.length} 款可直接白嫖的 AI 产品（2026 持续更新）`;
+const description = `收录 ${freeTools.length} 款免费 AI 工具：${pureFree} 款完全免费、${trial} 款提供免费试用、${openSrc} 款开源可自部署。按写作、绘画、编程、办公、对话等分类列出，标注支持平台与地区。`;
+
+const faqs = [
+  {
+    q: '这里的「免费」是什么意思？',
+    a: `本站把价格类型分为「免费」「免费试用」「开源」三类并全部列出：完全免费 ${pureFree} 款、提供免费试用额度 ${trial} 款、开源可自行部署 ${openSrc} 款。是否另有付费档位、免费额度是否调整，以各工具官网为准。`,
+  },
+  {
+    q: '免费工具够用吗？需要付费升级吗？',
+    a: '日常写作、翻译、会议纪要、简单修图等轻量任务，免费额度通常够用；高频调用、团队协作、商用授权与数据合规场景一般需要付费档位。建议先用免费或试用额度跑一遍真实任务，再决定是否付费。',
+  },
+  {
+    q: '国内的免费 AI 工具和海外有什么区别？',
+    a: '国内工具通常可直接访问、支持微信/手机号登录、中文理解更贴合，但部分高级模型需付费；海外工具免费额度往往更慷慨，但访问可能需要合规的网络环境，且部分服务不支持国内支付方式。',
+  },
+];
+
+const schemas = [
+  breadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '免费 AI 工具', path: '/free' },
+  ]),
+  itemListSchema(
+    '免费 AI 工具',
+    freeTools.slice(0, 50).map((t) => ({ name: t.nameCN, path: `/tools/${t.slug}` }))
+  ),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout title={title} description={description} schemas={schemas}>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <nav class="text-sm text-gray-400 mb-4">
+      <a href="/" class="hover:text-indigo-600">首页</a><span class="mx-2">/</span><span class="text-gray-600">免费 AI 工具</span>
+    </nav>
+
+    <header class="mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
+        免费 AI 工具大全
+        <span class="text-base font-normal text-gray-400 ml-2">共 {freeTools.length} 款</span>
+      </h1>
+      <div class="grid grid-cols-3 gap-3 mt-5 max-w-xl">
+        <div class="bg-white rounded-xl border border-gray-100 p-4 text-center">
+          <div class="text-2xl font-bold text-green-600">{pureFree}</div>
+          <div class="text-xs text-gray-500 mt-1">完全免费</div>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-100 p-4 text-center">
+          <div class="text-2xl font-bold text-blue-600">{trial}</div>
+          <div class="text-xs text-gray-500 mt-1">免费试用</div>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-100 p-4 text-center">
+          <div class="text-2xl font-bold text-purple-600">{openSrc}</div>
+          <div class="text-xs text-gray-500 mt-1">开源可部署</div>
+        </div>
+      </div>
+    </header>
+
+    {byCategory.map(({ cat, tools: list }) => (
+      <section class="mb-8" id={cat.id}>
+        <div class="flex items-center gap-3 mb-3 flex-wrap">
+          <h2 class="text-lg font-bold text-gray-900">{cat.icon} 免费{cat.name.replace('AI', '')}工具</h2>
+          <span class="text-xs text-gray-400">{list.length} 款</span>
+          <a href={`/categories/${cat.id}`} class="text-xs text-indigo-600 hover:text-indigo-800 ml-auto">查看该分类全部工具 →</a>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-50">
+          {list.map((t) => (
+            <a href={`/tools/${t.slug}`} class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 px-5 py-4 hover:bg-gray-50 transition-colors">
+              <div class="flex items-center gap-3 sm:w-52 flex-shrink-0">
+                <ToolLogo tool={t} size="sm" />
+                <div>
+                  <div class="text-sm font-semibold text-gray-900">{t.nameCN}</div>
+                  <div class="text-xs text-gray-400">{t.name}</div>
+                </div>
+              </div>
+              <p class="text-xs text-gray-500 flex-1 leading-relaxed line-clamp-2">{t.description}</p>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <span class={`inline-block px-2 py-0.5 rounded-full text-xs border ${PRICING_META[t.pricing]?.cls || 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+                  {t.pricing}
+                </span>
+                <span class="text-xs text-gray-400">{REGION_LABEL[t.region] || t.region || '地区待补充'}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section class="bg-white rounded-2xl border border-gray-100 p-6 mb-8" id="faq">
+      <h2 class="text-lg font-bold text-gray-800 mb-4">❓ 常见问题</h2>
+      <dl class="space-y-4">
+        {faqs.map((f) => (
+          <div>
+            <dt class="text-sm font-semibold text-gray-800 mb-1">{f.q}</dt>
+            <dd class="text-sm text-gray-600 leading-relaxed">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="mb-4">
+      <h2 class="text-sm font-semibold text-gray-700 mb-3">热门标签</h2>
+      <div class="flex flex-wrap gap-2">
+        {[...new Set(freeTools.flatMap((t) => t.tags))].slice(0, 18).map((tag) => (
+          <a href={`/tags/${tagSlug(tag)}`} class="tag-pill">{tag}</a>
+        ))}
+      </div>
+    </section>
+
+    <p class="text-xs text-gray-400 leading-relaxed">
+      说明：价格类型由本站编辑按官网信息标注，产品定价与免费额度可能随时调整，购买或注册前请以工具官网为准。
+      如需按功能横向筛选，可查看 <a href="/tools" class="text-indigo-500">全部工具</a> 或 <a href="/compare" class="text-indigo-500">工具对比</a>。
+    </p>
+  </div>
+
+</BaseLayout>
