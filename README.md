@@ -1,13 +1,9 @@
-# TagIndex.cn — 站点框架（Astro）
+# TagIndex.cn
 
 [tagindex.cn](https://tagindex.cn) 的**前端框架源码**：Astro 5 + Tailwind CSS，静态输出（`output: 'static'`），
 中英文双语站点（`/` 中文，`/en/` 英文），包含首页、工具/分类/标签/场景/对比/替代品页、搜索、
 每日热点（daily）、数据 JSON 端点、提交收录页、隐私政策等页面的模板、组件、样式与构建期脚本。
-
-> **这里不包含线上真实数据**：工具库（`tools.json`）、场景库（`scenes.json`）、每日热点内容、
-> 每日数据包与工具 logo 图片、以及后台表单处理程序 `public/api/*` 都没有放进仓库。
-> 仓库里的 `src/data/` 是 **示例数据（9 个 sample-* 工具 + 2 个示例场景 + 1 个空壳每日热点）**，
-> 只用来演示字段结构与让 `npm run build` 能跑通。
+ `src/data/` 是 **示例数据（9 个 sample-* 工具 + 2 个示例场景 + 1 个空壳每日热点）**。
 
 ## 快速开始
 
@@ -64,27 +60,7 @@ Node 18+（开发时使用 Node 26）。当前示例数据下构建约 6–7 秒
     └── daily/                每日热点：index.json（日期索引）+ topics.json（主题）+ YYYY-MM-DD.json（单日）
 ```
 
-## 数据约定
-
-- **工具**：`pricing` ∈ 免费 / 免费试用 / 付费 / 开源 / 按量计费 / 企业版；`region` ∈ 国内 / 海外 / 需科学上网；
-  `skill_level` ∈ 零门槛 / 初级 / 中级 / 专业。站内**没有评分字段**，排序只看 `added`（新收录在前）与匹配度。
-- **场景**：`picks` 里的 `slug` 必须在 `tools.json` 中存在；`quick.first/alt`、`steps[].slugs` 的 slug 必须在该场景 `picks` 内；
-  `related` 是其它场景的 `id`。每个场景建议至少 1 个国内工具 + 1 个免费/开源工具。
-- **每日热点**：没有当天数据的日子写 `sources: {ai:null,data:null,hot:null,movie:null}` 即可（页面有完整空值守卫）。
-- 真实工具 logo 放 `public/logos/` 并写进 `logos.json`；抓不到就留空，页面回退为工具 emoji `icon`。
-- 页面在构建期从 `src/data` 读取数据生成静态页；`/data/tools-search.json`、`/data/scenes-search.json` 等数据端点由
-  `src/pages/data/*.json.ts` 在构建期生成（客户端搜索用）。
-
-## 部署说明（参考）
-
-站点是纯静态产物（`dist/`），可部署到任意静态主机。`public/web.config` 是给 IIS 的参考配置：
-HTTPS 跳转、去掉 www、`App_Data` 屏蔽、静态资源缓存、404 页。若用 Nginx / Cloudflare Pages /
-Vercel 等，按同等规则改写即可（需自行准备 404 页路由与缓存策略）。
-`scripts/export_miniprogram.py` 是配套微信小程序（离线包）的数据导出脚本，依赖同级的 `tagindex-miniapp` 目录，可按需忽略。
 
 ## 说明
 
-- 本仓库仅含站点框架与示例数据，**不含**线上工具数据库、场景正文、每日热点内容、工具 logo 图片、
-  邮件/表单后端（`public/api/*` 与 `App_Data`）以及任何凭据/密钥。
-- 页面里出现的 `hi@tagindex.cn` / `noreply@tagindex.cn` 是站点公开页面上的对外联系地址与系统发信地址（不是个人邮箱）。
 - 代码以学习参考为目的提供，站点名称、文案与示例数据版权归 TagIndex.cn 所有。
