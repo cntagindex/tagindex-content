@@ -16,6 +16,7 @@ const who = ['Developer', 'Team / company', 'Marketing / PR', 'Other'];
 const faqs = [
   { q: 'Is listing free?', a: 'Yes. Listing on TagIndex is completely free; we do not charge listing or ranking fees, and we do not require a backlink. Reviews usually take up to 5 days and we reply by email.' },
   { q: 'Which tools do you accept?', a: 'Tools with a working official website, verifiable information, and a clear use case that fits one of our categories. Thin wrapper products and unverifiable products are not listed.' },
+  { q: 'Which tools do you not list?', a: 'Mainly categories in the CAC "Qinglang" campaigns (AI technology misuse, 2025; AI application disorder, 2026): generative AI services without filing/registration or content-safety review, unauthorised face/voice swapping, rumour or fake-news generators, pornographic or violent content, AI water armies and "digital slop" farms, tools enabling fraud/attacks/data poisoning or removing AI labels, anything harming minors, AI fortune-telling or unvetted medical/financial Q&A, copycat sites, and models trained on infringing data. See the full list under "Tools we do not list" above — if an application is declined for these reasons, we explain it in our reply email.' },
   { q: 'Can I ask for an update to an existing listing?', a: 'Yes — choose "Update an existing listing" at the top of the form and provide the new details; we update the existing entry in place instead of creating a duplicate.' },
 ];
 const schemas = [
@@ -31,6 +32,30 @@ const schemas = [
     </nav>
     <h1 class="text-3xl font-extrabold text-gray-900 mb-3">Submit a tool</h1>
     <p class="text-gray-600 leading-relaxed mb-6">Free listing. No fees, no backlink required, no paid ranking. Fill in the form and we will reply by email, usually within 5 days.</p>
+
+    <section id="policy" class="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 sm:p-6 mb-6">
+      <h2 class="text-lg font-bold text-gray-900 mb-1">🚫 Tools we do not list</h2>
+      <p class="text-xs text-gray-600 leading-relaxed mb-3">
+        Compiled from the public campaigns of the Cyberspace Administration of China (CAC):
+        <a href="https://www.cac.gov.cn/2025-04/30/c_1747719097461951.htm" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">“Qinglang · AI Technology Misuse” (2025)</a> and
+        <a href="https://www.cac.gov.cn/2026-04/30/c_1779289298718765.htm" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">“Qinglang · AI Application Disorder” (2026)</a>.
+        Please check before submitting: applications that fall into the categories below will be declined, and we will explain why in our reply email.
+      </p>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2 text-sm text-gray-700 leading-relaxed">
+        <li>① Generative AI services offered to the public without the required filing/registration or content-safety review.</li>
+        <li>② Unauthorised face/voice swapping or cloning, digital humans using someone else's likeness, or “undress” features violating portrait, privacy or voice rights.</li>
+        <li>③ Tools built around generating rumours, fake news or official-looking announcements, fabricated expert/professional content, or malicious “re-edits” of classics.</li>
+        <li>④ Pornographic or sexually suggestive material, gory or disturbing imagery, or content mocking minors or distorting historical figures.</li>
+        <li>⑤ AI “water armies”: fake-account farming, bulk account registration/operation, engagement manipulation, AI rewriting and low-quality mass-generated “digital slop” farms.</li>
+        <li>⑥ Capabilities for fraud, cyber attacks, data poisoning or stealing accounts/keys, and shops selling abusive AI tools or “remove AI labels” tools/tutorials.</li>
+        <li>⑦ Anything that harms minors: addictive design or harmful content under minor-mode settings.</li>
+        <li>⑧ AI fortune-telling, erotic chat companions, copycat/cloned AI sites, and medical/financial/minor-focused Q&A without industry-specific safety review.</li>
+        <li>⑨ Projects trained on infringing or unauthorised data, or open-source models without safety management.</li>
+      </ul>
+      <p class="mt-3 text-xs text-gray-500 leading-relaxed">
+        This list targets categories, not specific vendors. If your tool falls outside it but involves sensitive capabilities (deepfake detection, content labelling, compliance review, etc.), tell us in the notes and we will review it separately.
+      </p>
+    </section>
 
     <form id="en-submission" class="bg-white rounded-2xl border border-gray-100 p-6 space-y-5" novalidate>
       <input type="hidden" name="lang" value="en" />
@@ -133,7 +158,7 @@ const schemas = [
         <span id="en-submit-hint" class="text-xs text-gray-400">We reply to your email within about 5 days.</span>
       </div>
       <p class="text-xs text-gray-400 leading-relaxed">
-        By submitting you confirm the information is accurate. We use it per our <a href="/en/privacy/" class="text-indigo-600 hover:underline">privacy policy</a> and listing standards. Listing is free — no fees and no backlink required.
+        By submitting you confirm the information is accurate and that the tool is not listed under <a href="#policy" class="text-indigo-600 hover:underline">Tools we do not list</a> above. We use the information per our <a href="/en/privacy/" class="text-indigo-600 hover:underline">privacy policy</a> and listing standards. Listing is free — no fees and no backlink required.
       </p>
     </form>
 

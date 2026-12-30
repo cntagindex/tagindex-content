@@ -20,6 +20,10 @@ const faqs = [
     a: '四条：官网能正常打开；名称、官网、价格类型等以官方页面为准、逐条可核；能归入现有 9 个分类之一，并至少有 2 个标签维度的区分度；不收录无自有能力的套壳产品、无法验证真实性的产品与含明显违规内容的产品。',
   },
   {
+    q: '哪些类型的工具不会收录？',
+    a: '主要依据中央网信办「清朗·整治AI技术滥用」（2025 年）与「清朗·整治AI应用乱象」（2026 年）专项行动的部署：未备案或无内容安全审核的生成式 AI 服务、未经授权的换脸拟声与「一键脱衣」、造谣与伪造权威信息、色情低俗与暴力恐怖内容、AI 网络水军与「数字泔水」内容农场、为诈骗/攻击/数据投毒提供能力或售卖去 AI 标识工具、侵害未成年人、AI 算命与未设行业审核的医疗金融问答、仿冒套壳站点、训练语料侵权等。完整清单见上方「以下类型的工具不收录」；因此被拒的申请，我们会在回复邮件里说明原因。',
+  },
+  {
     q: '工具已经收录过了，还能再提交吗？',
     a: '同一官网只收一条：提交时把「提交类型」选成「更新已有收录」，填上官网地址并在备注里写清要改的内容（新功能、新定价、更名、换域名等），我们核验后直接更新原条目，不会重复新增；若信息没变化、只是重复申请，会回复告知已有收录页链接。',
   },
@@ -80,6 +84,32 @@ const pricings = ['免费', '免费试用', '付费', '开源', '按量计费'];
         <p class="text-gray-600 dark:text-gray-300 text-xs leading-relaxed">通过即上线详情页；未通过说明原因，可补资料</p>
       </div>
     </div>
+
+    <!-- 不收录情况（合规红线）：依据中央网信办清朗专项行动公开部署整理，提交前告知 -->
+    <section id="policy" class="scroll-mt-24 mb-10">
+      <div class="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/40 p-5 sm:p-6">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-1">🚫 以下类型的工具不收录</h2>
+        <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed mb-3">
+          依据中央网信办 <a href="https://www.cac.gov.cn/2025-04/30/c_1747719097461951.htm" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">「清朗·整治AI技术滥用」专项行动（2025 年）</a>
+          与 <a href="https://www.cac.gov.cn/2026-04/30/c_1779289298718765.htm" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">「清朗·整治AI应用乱象」专项行动（2026 年）</a>
+          的公开部署整理。提交前请先自查：属于以下情形的申请将被拒绝收录，审核结果会在邮件中向您说明原因。
+        </p>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2 text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+          <li>① 未按《生成式人工智能服务管理暂行办法》履行大模型备案/登记，或缺少内容安全审核的面向公众生成式 AI 服务。</li>
+          <li>② 未经授权提供「换脸拟声」、人脸/声音克隆、盗用他人形象的数字人，或「一键脱衣」等侵犯肖像、隐私、声音权益的功能。</li>
+          <li>③ 以生成谣言、伪造新闻或官方公告、伪造权威与专业领域信息、恶意「魔改」经典为卖点的工具。</li>
+          <li>④ 生成色情低俗、软色情擦边、血腥恐怖画面，或恶搞未成年人、歪曲历史人物与经典的内容。</li>
+          <li>⑤ AI 网络水军：养号群控、批量注册/运营账号、刷量控评、AI 洗稿、批量生成低质同质「数字泔水」的内容农场。</li>
+          <li>⑥ 为诈骗、网络攻击、数据投毒、窃取账号密钥等违法活动提供能力，或售卖违规 AI 工具与「去 AI 标识」工具/教程。</li>
+          <li>⑦ 侵害未成年人权益：诱导沉迷、未成年人模式下影响身心健康的功能或内容。</li>
+          <li>⑧ AI 算命/占卜、色情陪聊、仿冒套壳的 AI 网站，以及未设置行业安全审核却提供医疗、金融、未成年人等重点领域问答的服务。</li>
+          <li>⑨ 训练语料侵权或来源非法、未经授权使用他人数据，以及缺少安全管理的开源模型项目。</li>
+        </ul>
+        <p class="mt-3 text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+          说明：清单不针对任何具体厂商或产品。若您的工具不属于以上情形，但涉及敏感能力（如深伪检测、内容标识、合规审核等），请在备注里写明用途，我们会单独评估。
+        </p>
+      </div>
+    </section>
 
     <!-- 服务档位：仅免费开放，其余即将开放（不显示价格） -->
     <section class="mb-10">
@@ -242,7 +272,7 @@ const pricings = ['免费', '免费试用', '付费', '开源', '按量计费'];
           </div>
 
           <p class="text-xs text-gray-400 leading-relaxed">
-            提交即表示信息属实，并同意编辑部按 <a href="/about" class="text-indigo-600 hover:underline">收录标准</a> 核验；您填写的信息将按 <a href="/privacy" class="text-indigo-600 hover:underline">隐私政策</a> 使用与保存。收录免费，不收取任何费用，也不要求您的官网放置本站链接。
+            提交即表示信息属实、该工具不属于 <a href="#policy" class="text-indigo-600 hover:underline">「以下类型的工具不收录」</a> 所列情形，并同意编辑部按 <a href="/about" class="text-indigo-600 hover:underline">收录标准</a> 核验；您填写的信息将按 <a href="/privacy" class="text-indigo-600 hover:underline">隐私政策</a> 使用与保存。收录免费，不收取任何费用，也不要求您的官网放置本站链接。
           </p>
 
           <div id="form-error" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
